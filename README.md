@@ -1,33 +1,5 @@
-# ✅ Résumé des Actions Effectuées
+# 🚀 Documentation de la partie BACKEND (springboot):
 
-## 🔧 Corrections Effectuées
-
-### 1. **Correction du fichier pom.xml**
-- ✅ Supprimé le caractère 's' invalide avant la déclaration XML
-- ✅ Nettoyé les métadonnées vides (name, description, licenses, developers, scm)
-- ✅ Remplacé les dépendances de test invalides par les versions correctes:
-    - `spring-boot-starter-data-jpa-test` → `spring-boot-starter-test`
-    - `spring-boot-starter-security-test` → `spring-security-test`
-    - Supprimé `spring-boot-starter-webmvc-test` (couvert par spring-boot-starter-test)
-
-### 2. **Installation de Docker Compose**
-- ✅ Installé `docker-compose` sur le système
-- ✅ Renommé `Docker-compose.yaml` → `docker-compose.yaml` (convention standard)
-
-### 3. **Configuration PostgreSQL**
-- ✅ Arrêté le service PostgreSQL local qui bloquait le port 5432
-- ✅ Lancé le conteneur PostgreSQL via Docker Compose
-- ✅ Vérifié la connectivité à la base de données
-- ✅ Configuration dans `application.properties`:
-  ```
-  spring.datasource.url=jdbc:postgresql://localhost:5432/webproject_db
-  spring.datasource.username=postgres
-  spring.datasource.password=postgres
-  ```
-
-### 4. **Documentation**
-- ✅ Créé un fichier `QUICKSTART.md` court et complet
-- ✅ Supprimé l'ancien `README.md` non nécessaire
 
 ## 🚀 Comment Démarrer l'Application
 
