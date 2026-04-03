@@ -75,13 +75,5 @@ mvn spring-boot:run
 - **Données persistantes**: Les données PostgreSQL sont sauvegardées dans le volume `postgres_data`
     - Pour supprimer tout et recommencer: `docker compose down -v`
 
-## 🔍 Prochaines Étapes (Optionnel)
-
-- Générer les entités CRUD de base (controllers, services, repositories)
-- Ajouter des migrations de base de données (Flyway/Liquibase)
-- Configurer la sécurité Spring (JWT, OAuth2, etc.)
-- Ajouter des tests unitaires
-
----
 
 **Tout est prêt! Vous pouvez maintenant démarrer votre application! 🎉**
