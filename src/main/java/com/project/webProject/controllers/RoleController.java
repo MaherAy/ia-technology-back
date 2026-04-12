@@ -20,9 +20,13 @@ public class RoleController {
 
     // CREATE - POST /api/roles
     @PostMapping
-    public ResponseEntity<Role> createRole(@RequestBody Role role) {
-        Role createdRole = roleService.createRole(role);
-        return new ResponseEntity<>(createdRole, HttpStatus.CREATED);
+    public ResponseEntity<?> createRole(@RequestBody Role role) {
+        try {
+            Role createdRole = roleService.createRole(role);
+            return new ResponseEntity<>(createdRole, HttpStatus.CREATED);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 
     // READ - GET /api/roles

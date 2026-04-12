@@ -1,5 +1,6 @@
 package com.project.webProject.controllers;
 
+import com.project.webProject.dtos.PublicationRequestDTO;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.enums.PublicationStatus;
 import com.project.webProject.services.PublicationService;
@@ -21,24 +22,27 @@ public class PublicationController {
 
     // CREATE - POST /api/publications
     @PostMapping
-    public ResponseEntity<Publication> createPublication(@RequestBody Publication publication) {
-        Publication createdPublication = publicationService.createPublication(publication);
+    public ResponseEntity<Publication> createPublication(@RequestBody PublicationRequestDTO publication) {
+        Publication createdPublication = publicationService.create(publication);
         return new ResponseEntity<>(createdPublication, HttpStatus.CREATED);
     }
 
     // READ - GET /api/publications
     @GetMapping
     public ResponseEntity<List<Publication>> getAllPublications() {
-        List<Publication> publications = publicationService.getAllPublications();
+        List<Publication> publications = publicationService.findAll();
         return new ResponseEntity<>(publications, HttpStatus.OK);
     }
 
     // READ - GET /api/publications/{id}
     @GetMapping("/{id}")
     public ResponseEntity<Publication> getPublicationById(@PathVariable Long id) {
-        Optional<Publication> publication = publicationService.getPublicationById(id);
-        return publication.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        try {
+            Publication publication = publicationService.findById(id);
+            return new ResponseEntity<>(publication, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 
     // READ - GET /api/publications/status/{status}
@@ -55,24 +59,32 @@ public class PublicationController {
         return new ResponseEntity<>(publications, HttpStatus.OK);
     }
 
-    // READ - GET /api/publications/doi/{doi}
-    @GetMapping("/doi/{doi}")
-    public ResponseEntity<Publication> getPublicationByDoi(@PathVariable String doi) {
-        Optional<Publication> publication = publicationService.getPublicationByDoi(doi);
-        return publication.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
+    // READ - GET /api/publications/domain/{domainId}
+    @GetMapping("/domain/{domainId}")
+    public ResponseEntity<List<Publication>> getPublicationsByDomain(@PathVariable Long domainId) {
+        List<Publication> publications = publicationService.getPublicationsByDomain(domainId);
+        return new ResponseEntity<>(publications, HttpStatus.OK);
+    }
+
+    // READ - GET /api/publications/doi?value=10.1000/xyz123
+    @GetMapping("/doi")
+    public ResponseEntity<Publication> getPublicationByDoi(@RequestParam String value) {
+        Optional<Publication> publication = publicationService.getPublicationByDoi(value);
+        return publication.map(value2 -> new ResponseEntity<>(value2, HttpStatus.OK))
                 .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
-    // READ - GET /api/publications/search?title=keyword
+    // READ - GET /api/publications/search?keyword=...
     @GetMapping("/search")
-    public ResponseEntity<List<Publication>> searchPublicationsByTitle(@RequestParam String title) {
-        List<Publication> publications = publicationService.searchPublicationsByTitle(title);
+    public ResponseEntity<List<Publication>> searchPublicationsByTitle(@RequestParam String keyword) {
+        List<Publication> publications = publicationService.searchPublicationsByTitle(keyword);
         return new ResponseEntity<>(publications, HttpStatus.OK);
     }
 
     // UPDATE - PUT /api/publications/{id}
     @PutMapping("/{id}")
-    public ResponseEntity<Publication> updatePublication(@PathVariable Long id, @RequestBody Publication publicationDetails) {
+    public ResponseEntity<Publication> updatePublication(@PathVariable Long id,
+                                                         @RequestBody PublicationRequestDTO publicationDetails) {
         Publication updatedPublication = publicationService.updatePublication(id, publicationDetails);
         if (updatedPublication != null) {
             return new ResponseEntity<>(updatedPublication, HttpStatus.OK);
@@ -80,7 +92,6 @@ public class PublicationController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-
     // DELETE - DELETE /api/publications/{id}
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deletePublication(@PathVariable Long id) {

@@ -1,86 +1,63 @@
+// services/UserService.java
 package com.project.webProject.services;
 
+import com.project.webProject.dtos.UserRequestDTO;
+import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
+import com.project.webProject.enums.RoleName;
+import com.project.webProject.repositories.RoleRepository;
 import com.project.webProject.repositories.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
 import java.util.List;
-import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // CREATE
-    public User createUser(User user) {
+    public User create(UserRequestDTO dto) {
+        User user = new User();
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setEmail(dto.getEmail());
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        RoleName roleName = dto.getRoleName() != null ? dto.getRoleName() : RoleName.ROLE_USER;
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new RuntimeException("Rôle non trouvé"));
+        user.setRole(role);
+        user.setEnabled(true);
+
         return userRepository.save(user);
     }
 
-    // READ - Get all users
-    public List<User> getAllUsers() {
+    public List<User> findAll() {
         return userRepository.findAll();
     }
 
-    // READ - Get user by ID
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
     }
 
-    // READ - Get user by username
-    public Optional<User> getUserByUsername(String username) {
-        return userRepository.findByUsername(username);
-    }
-
-    // READ - Get user by email
-    public Optional<User> getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
-    }
-
-    // UPDATE
-    public User updateUser(Long id, User userDetails) {
-        Optional<User> user = userRepository.findById(id);
-        if (user.isPresent()) {
-            User existingUser = user.get();
-            if (userDetails.getFirstName() != null) {
-                existingUser.setFirstName(userDetails.getFirstName());
-            }
-            if (userDetails.getLastName() != null) {
-                existingUser.setLastName(userDetails.getLastName());
-            }
-            if (userDetails.getEmail() != null) {
-                existingUser.setEmail(userDetails.getEmail());
-            }
-            if (userDetails.getUsername() != null) {
-                existingUser.setUsername(userDetails.getUsername());
-            }
-            if (userDetails.getPassword() != null) {
-                existingUser.setPassword(userDetails.getPassword());
-            }
-            existingUser.setEnabled(userDetails.isEnabled());
-            return userRepository.save(existingUser);
-        }
-        return null;
-    }
-
-    // DELETE
-    public void deleteUser(Long id) {
+    public void delete(Long id) {
         userRepository.deleteById(id);
     }
 
-    // DELETE all
-    public void deleteAllUsers() {
-        userRepository.deleteAll();
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé avec username: " + username));
     }
 
-    // CHECK if user exists
-    public boolean userExistsByUsername(String username) {
-        return userRepository.existsByUsername(username);
-    }
-
-    public boolean userExistsByEmail(String email) {
-        return userRepository.existsByEmail(email);
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé avec email: " + email));
     }
 }
-

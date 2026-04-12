@@ -15,6 +15,9 @@ public class RoleService {
 
     // CREATE
     public Role createRole(Role role) {
+        if (role.getName() != null && roleRepository.existsByName(role.getName())) {
+            throw new IllegalArgumentException("Un rôle avec ce nom existe déjà : " + role.getName());
+        }
         return roleRepository.save(role);
     }
 

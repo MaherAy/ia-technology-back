@@ -1,5 +1,6 @@
 package com.project.webProject.controllers;
 
+import com.project.webProject.dtos.DomainRequestDTO;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.services.DomainService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/domains")
@@ -20,8 +20,8 @@ public class DomainController {
 
     // CREATE - POST /api/domains
     @PostMapping
-    public ResponseEntity<Domain> createDomain(@RequestBody Domain domain) {
-        Domain createdDomain = domainService.createDomain(domain);
+    public ResponseEntity<Domain> createDomain(@RequestBody DomainRequestDTO dto) {
+        Domain createdDomain = domainService.createDomain(dto);
         return new ResponseEntity<>(createdDomain, HttpStatus.CREATED);
     }
 
@@ -35,26 +35,28 @@ public class DomainController {
     // READ - GET /api/domains/{id}
     @GetMapping("/{id}")
     public ResponseEntity<Domain> getDomainById(@PathVariable Long id) {
-        Optional<Domain> domain = domainService.getDomainById(id);
-        return domain.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+        try {
+            Domain domain = domainService.getDomainById(id);
+            return new ResponseEntity<>(domain, HttpStatus.OK);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 
-    // READ - GET /api/domains/name/{name}
-    @GetMapping("/name/{name}")
-    public ResponseEntity<Domain> getDomainByName(@PathVariable String name) {
-        Optional<Domain> domain = domainService.getDomainByName(name);
-        return domain.map(value -> new ResponseEntity<>(value, HttpStatus.OK))
-                .orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    // READ - GET /api/domains/search?keyword=...
+    @GetMapping("/search")
+    public ResponseEntity<List<Domain>> searchDomains(@RequestParam String keyword) {
+        List<Domain> domains = domainService.searchDomains(keyword);
+        return new ResponseEntity<>(domains, HttpStatus.OK);
     }
 
     // UPDATE - PUT /api/domains/{id}
     @PutMapping("/{id}")
-    public ResponseEntity<Domain> updateDomain(@PathVariable Long id, @RequestBody Domain domainDetails) {
-        Domain updatedDomain = domainService.updateDomain(id, domainDetails);
-        if (updatedDomain != null) {
+    public ResponseEntity<Domain> updateDomain(@PathVariable Long id, @RequestBody DomainRequestDTO dto) {
+        try {
+            Domain updatedDomain = domainService.updateDomain(id, dto);
             return new ResponseEntity<>(updatedDomain, HttpStatus.OK);
-        } else {
+        } catch (RuntimeException e) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
@@ -62,15 +64,11 @@ public class DomainController {
     // DELETE - DELETE /api/domains/{id}
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteDomain(@PathVariable Long id) {
-        domainService.deleteDomain(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-    }
-
-    // DELETE - DELETE /api/domains
-    @DeleteMapping
-    public ResponseEntity<Void> deleteAllDomains() {
-        domainService.deleteAllDomains();
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        try {
+            domainService.deleteDomain(id);
+            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        } catch (RuntimeException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 }
-
