@@ -14,7 +14,7 @@ import java.util.Optional;
 @RequestMapping("/api/researchers")
 @CrossOrigin(origins = "*", maxAge = 3600)
 public class ResearcherController {
-
+/*
     @Autowired
     private ResearcherService researcherService;
 
@@ -94,5 +94,7 @@ public class ResearcherController {
         researcherService.deleteAllResearchers();
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+ */
 }
 

@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Service
 public class ResearcherService {
-
+/*
     @Autowired
     private ResearcherRepository researcherRepository;
 
@@ -53,15 +53,7 @@ public class ResearcherService {
         Optional<Researcher> researcher = researcherRepository.findById(id);
         if (researcher.isPresent()) {
             Researcher existingResearcher = researcher.get();
-            if (researcherDetails.getFirstName() != null) {
-                existingResearcher.setFirstName(researcherDetails.getFirstName());
-            }
-            if (researcherDetails.getLastName() != null) {
-                existingResearcher.setLastName(researcherDetails.getLastName());
-            }
-            if (researcherDetails.getEmail() != null) {
-                existingResearcher.setEmail(researcherDetails.getEmail());
-            }
+
             if (researcherDetails.getInstitution() != null) {
                 existingResearcher.setInstitution(researcherDetails.getInstitution());
             }
@@ -77,9 +69,7 @@ public class ResearcherService {
             if (researcherDetails.getOrcidId() != null) {
                 existingResearcher.setOrcidId(researcherDetails.getOrcidId());
             }
-            if (researcherDetails.getDomain() != null) {
-                existingResearcher.setDomain(researcherDetails.getDomain());
-            }
+
             return researcherRepository.save(existingResearcher);
         }
         return null;
@@ -94,5 +84,7 @@ public class ResearcherService {
     public void deleteAllResearchers() {
         researcherRepository.deleteAll();
     }
+
+ */
 }
 

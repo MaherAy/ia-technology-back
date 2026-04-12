@@ -1,5 +1,5 @@
 package com.project.webProject.services;
-
+import com.project.webProject.enums.RoleName;
 import com.project.webProject.entities.Role;
 import com.project.webProject.repositories.RoleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +29,7 @@ public class RoleService {
     }
 
     // READ - Get role by name
-    public Optional<Role> getRoleByName(Role.RoleName name) {
+    public Optional<Role> getRoleByName(RoleName name) {
         return roleRepository.findByName(name);
     }
 
