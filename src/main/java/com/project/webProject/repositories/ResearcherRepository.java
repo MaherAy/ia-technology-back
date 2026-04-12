@@ -9,9 +9,12 @@ import java.util.List;
 
 @Repository
 public interface ResearcherRepository extends JpaRepository<Researcher, Long> {
-    Optional<Researcher> findByEmail(String email);
+
+    /*
     Optional<Researcher> findByOrcidId(String orcidId);
     List<Researcher> findByDomainId(Long domainId);
     List<Researcher> findByInstitution(String institution);
+
+     */
 }
 

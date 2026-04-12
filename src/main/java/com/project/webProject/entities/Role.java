@@ -1,7 +1,11 @@
 package com.project.webProject.entities;
 
+import com.project.webProject.enums.RoleName;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "roles")
@@ -20,9 +24,8 @@ public class Role {
     @Column(nullable = false, unique = true, length = 30)
     private RoleName name;
 
-    public enum RoleName {
-        ROLE_ADMIN,
-        ROLE_MODERATOR,
-        ROLE_USER
-    }
+
+    // Dans la classe Role
+    @OneToMany(mappedBy = "role")
+    private Set<User> users = new HashSet<>();
 }

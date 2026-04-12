@@ -22,15 +22,6 @@ public class Researcher {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 50)
-    private String firstName;
-
-    @Column(nullable = false, length = 50)
-    private String lastName;
-
-    @Column(unique = true, length = 100)
-    private String email;
-
     @Column(length = 100)
     private String institution;
 
@@ -50,11 +41,15 @@ public class Researcher {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
-    // ManyToOne vers Domain (un chercheur appartient à un domaine principal)
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "domain_id")
+    // ManyToMany avec Domain (un chercheur peut appartenir à plusieurs domaines)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "researcher_domains",
+            joinColumns       = @JoinColumn(name = "researcher_id"),
+            inverseJoinColumns = @JoinColumn(name = "domain_id")
+    )
     @JsonIgnoreProperties({"researchers", "publications"})
-    private Domain domain;
+    private Set<Domain> domains = new HashSet<>();
 
     // OneToOne optionnel vers User (un chercheur peut avoir un compte)
     @OneToOne(fetch = FetchType.LAZY)

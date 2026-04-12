@@ -26,10 +26,9 @@ public class Domain {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    // OneToMany vers Researcher
-    @OneToMany(mappedBy = "domain", fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"domain", "publications", "user"})
-    @Builder.Default
+    // Dans la classe Domain
+    @ManyToMany(mappedBy = "domains")
+    @JsonIgnoreProperties({"domains"})
     private Set<Researcher> researchers = new HashSet<>();
 
     // OneToMany vers Publication
