@@ -4,6 +4,7 @@ import com.project.webProject.dtos.request.LoginRequest;
 import com.project.webProject.dtos.request.RegisterRequest;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.dtos.response.JwtResponse;
+import com.project.webProject.dtos.response.RegisterResponse;
 import com.project.webProject.entities.User;
 import com.project.webProject.services.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,9 +31,9 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<User>> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<ApiResponse<RegisterResponse>> register(@Valid @RequestBody RegisterRequest request) {
         User savedUser = authService.registerUser(request);
-        User userResponse = authService.buildUserResponse(savedUser);
+        RegisterResponse userResponse = authService.buildUserResponse(savedUser);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(userResponse, "User registered successfully"));
     }

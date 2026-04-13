@@ -3,6 +3,7 @@ package com.project.webProject.services;
 import com.project.webProject.dtos.request.LoginRequest;
 import com.project.webProject.dtos.request.RegisterRequest;
 import com.project.webProject.dtos.response.JwtResponse;
+import com.project.webProject.dtos.response.RegisterResponse;
 import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
 import com.project.webProject.enums.RoleName;
@@ -109,15 +110,15 @@ public class AuthService {
         }
     }
 
-    public User buildUserResponse(User user) {
-        return User.builder()
+    public RegisterResponse buildUserResponse(User user) {
+        return RegisterResponse.builder()
                 .id(user.getId())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .email(user.getEmail())
                 .username(user.getUsername())
-                .role(user.getRole())
-                .createdAt(user.getCreatedAt())
+                .role(String.valueOf(user.getRole().getName()))
+                .enabled(user.getEnabled())
                 .build();
     }
 }
