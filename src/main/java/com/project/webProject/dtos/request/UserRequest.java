@@ -1,5 +1,5 @@
 // dto/request/UserAccountRequestDTO.java
-package com.project.webProject.dtos;
+package com.project.webProject.dtos.request;
 
 import com.project.webProject.enums.RoleName;
 import jakarta.validation.constraints.Email;
@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
-public class UserRequestDTO {
+public class UserRequest {
 
     @NotBlank(message = "Le prénom est obligatoire")
     @Size(max = 50)

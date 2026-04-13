@@ -1,5 +1,5 @@
 // dto/request/PublicationRequestDTO.java
-package com.project.webProject.dtos;
+package com.project.webProject.dtos.request;
 
 import com.project.webProject.enums.PublicationStatus;
 import jakarta.validation.constraints.NotBlank;
@@ -10,7 +10,7 @@ import java.time.LocalDate;
 import java.util.Set;
 
 @Data
-public class PublicationRequestDTO {
+public class PublicationRequest {
 
     @NotBlank(message = "Le titre est obligatoire")
     @Size(max = 255, message = "Le titre ne peut pas dépasser 255 caractères")

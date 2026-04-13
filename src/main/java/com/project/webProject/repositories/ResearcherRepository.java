@@ -16,14 +16,19 @@ public interface ResearcherRepository extends JpaRepository<Researcher, Long> {
     @Query("SELECT r FROM Researcher r LEFT JOIN FETCH r.domains LEFT JOIN FETCH r.user WHERE r.id = :id")
     Optional<Researcher> findByIdWithDetails(@Param("id") Long id);
 
-    @Query("SELECT r FROM Researcher r WHERE LOWER(r.institution) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+    @Query("SELECT r FROM Researcher r JOIN r.user u " +
+            "WHERE LOWER(r.institution) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "OR LOWER(r.position) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "OR LOWER(r.bio) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
-            "OR LOWER(r.orcidId) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+            "OR LOWER(r.orcidId) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(CONCAT(u.firstName, ' ', u.lastName)) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Researcher> search(@Param("keyword") String keyword);
 
-    @Query("SELECT r FROM Researcher r JOIN r.domains d WHERE d.id = :domainId")
-    List<Researcher> findByDomainId(@Param("domainId") Long domainId);
+    @Query("SELECT r FROM Researcher r JOIN r.domains d WHERE d.name = :name")
+    List<Researcher> findByDomain(@Param("name") String name);
 
     Optional<Researcher> findByUserId(Long userId);
 

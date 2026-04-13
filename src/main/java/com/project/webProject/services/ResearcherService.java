@@ -1,21 +1,28 @@
 // services/ResearcherService.java
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.ResearcherRequestDTO;
+import com.project.webProject.dtos.request.ResearcherRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.entities.User;
 import com.project.webProject.repositories.DomainRepository;
 import com.project.webProject.repositories.ResearcherRepository;
 import com.project.webProject.repositories.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -28,7 +35,7 @@ public class ResearcherService {
     private final UserRepository userRepository;
 
     // CRUD - Create
-    public Researcher createResearcher(ResearcherRequestDTO dto) {
+    public Researcher createResearcher(ResearcherRequest dto) {
         log.info("Création d'un nouveau chercheur");
 
         Researcher researcher = Researcher.builder()
@@ -81,7 +88,7 @@ public class ResearcherService {
     }
 
     // CRUD - Update
-    public Researcher updateResearcher(Long id, ResearcherRequestDTO dto) {
+    public Researcher updateResearcher(Long id, ResearcherRequest dto) {
         log.info("Mise à jour du chercheur avec ID: {}", id);
 
         Researcher researcher = getResearcherById(id);
@@ -130,8 +137,32 @@ public class ResearcherService {
 
     // Find by domain
     @Transactional(readOnly = true)
-    public List<Researcher> getResearchersByDomain(Long domainId) {
-        log.info("Récupération des chercheurs du domaine ID: {}", domainId);
-        return researcherRepository.findByDomainId(domainId);
+    public List<Researcher> getResearchersByDomain(String name) {
+        log.info("Récupération des chercheurs du domaine: {}", name);
+        return researcherRepository.findByDomain(name);
+    }
+
+
+    @Transactional
+    public Researcher uploadPhoto(Long id, MultipartFile file) {
+        Researcher researcher = researcherRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Researcher not found with id: " + id));
+
+        try {
+            // Créer le dossier uploads s'il n'existe pas
+            String uploadDir = "uploads/researchers/";
+            Files.createDirectories(Paths.get(uploadDir));
+
+            // Générer un nom unique pour éviter les collisions
+            String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get(uploadDir + filename);
+            Files.write(filePath, file.getBytes());
+
+            researcher.setPhotoUrl("/uploads/researchers/" + filename);
+            return researcherRepository.save(researcher);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Échec de l'upload de la photo", e);
+        }
     }
 }

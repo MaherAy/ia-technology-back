@@ -38,33 +38,42 @@ public class DataLoader implements CommandLineRunner {
         log.info("DataLoader : nettoyage des données existantes...");
 
         // ── Suppression dans l'ordre des dépendances FK ───────────────────────
-        entityManager.createNativeQuery("DELETE FROM announcements").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM publication_researchers").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM publications").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM researcher_domains").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM researchers").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM user_roles").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM users").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM domains").executeUpdate();
-        entityManager.createNativeQuery("DELETE FROM roles").executeUpdate();
+        try {
+            entityManager.createNativeQuery("DELETE FROM announcements").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM publication_researchers").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM publications").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM researcher_domains").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM researchers").executeUpdate();
+            entityManager.createNativeQuery("UPDATE users SET role_id = NULL").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM users").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM domains").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM roles").executeUpdate();
+        } catch (Exception e) {
+            log.warn("Error during cleanup (this is normal on first run): {}", e.getMessage());
+        }
 
         // ── Reset des séquences PostgreSQL (IDs repartent à 1) ────────────────
-        entityManager.createNativeQuery("ALTER SEQUENCE roles_id_seq RESTART WITH 1").executeUpdate();
-        entityManager.createNativeQuery("ALTER SEQUENCE users_id_seq RESTART WITH 1").executeUpdate();
-        entityManager.createNativeQuery("ALTER SEQUENCE researchers_id_seq RESTART WITH 1").executeUpdate();
-        entityManager.createNativeQuery("ALTER SEQUENCE domains_id_seq RESTART WITH 1").executeUpdate();
-        entityManager.createNativeQuery("ALTER SEQUENCE publications_id_seq RESTART WITH 1").executeUpdate();
-        entityManager.createNativeQuery("ALTER SEQUENCE announcements_id_seq RESTART WITH 1").executeUpdate();
+        try {
+            entityManager.createNativeQuery("ALTER SEQUENCE roles_id_seq RESTART WITH 1").executeUpdate();
+            entityManager.createNativeQuery("ALTER SEQUENCE users_id_seq RESTART WITH 1").executeUpdate();
+            entityManager.createNativeQuery("ALTER SEQUENCE researchers_id_seq RESTART WITH 1").executeUpdate();
+            entityManager.createNativeQuery("ALTER SEQUENCE domains_id_seq RESTART WITH 1").executeUpdate();
+            entityManager.createNativeQuery("ALTER SEQUENCE publications_id_seq RESTART WITH 1").executeUpdate();
+            entityManager.createNativeQuery("ALTER SEQUENCE announcements_id_seq RESTART WITH 1").executeUpdate();
+        } catch (Exception e) {
+            log.warn("Could not reset sequences: {}", e.getMessage());
+        }
 
-        // Corriger les colonnes résiduelles d'anciens schémas
-        try {
-            entityManager.createNativeQuery(
-                "ALTER TABLE researchers ALTER COLUMN first_name DROP NOT NULL").executeUpdate();
-        } catch (Exception ignored) {}
-        try {
-            entityManager.createNativeQuery(
-                "ALTER TABLE researchers ALTER COLUMN last_name DROP NOT NULL").executeUpdate();
-        } catch (Exception ignored) {}
+        // REMOVE THESE LINES - They're causing the error!
+        // The researchers table doesn't have first_name and last_name columns
+        // try {
+        //     entityManager.createNativeQuery(
+        //         "ALTER TABLE researchers ALTER COLUMN first_name DROP NOT NULL").executeUpdate();
+        // } catch (Exception ignored) {}
+        // try {
+        //     entityManager.createNativeQuery(
+        //         "ALTER TABLE researchers ALTER COLUMN last_name DROP NOT NULL").executeUpdate();
+        // } catch (Exception ignored) {}
 
         entityManager.flush();
         entityManager.clear();
@@ -197,7 +206,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("Deep Learning pour le Diagnostic Medical par Imagerie")
                 .abstractText("Architecture CNN pour la detection precoce de tumeurs dans les images IRM. " +
-                              "Notre modele atteint une precision de 97,3% sur le dataset MedMNIST.")
+                        "Notre modele atteint une precision de 97,3% sur le dataset MedMNIST.")
                 .keywords("deep learning, CNN, imagerie medicale, diagnostic, IRM")
                 .doi("10.1000/xyz123")
                 .pdfUrl("https://arxiv.org/pdf/2301.00001")
@@ -211,7 +220,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("Cryptographie Post-Quantique : Etat de l'Art")
                 .abstractText("Analyse comparative des algorithmes resistants aux ordinateurs quantiques " +
-                              "selectionnes par le NIST et leur integration dans les protocoles TLS 1.3.")
+                        "selectionnes par le NIST et leur integration dans les protocoles TLS 1.3.")
                 .keywords("post-quantique, NIST, cryptographie, TLS")
                 .doi("10.1000/abc456")
                 .pdfUrl("https://arxiv.org/pdf/2302.00002")
@@ -225,7 +234,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("Architecture Edge-Cloud Hybride pour Villes Intelligentes")
                 .abstractText("Infrastructure distribuee combinant edge computing et cloud pour reduire " +
-                              "la latence des applications IoT urbaines de 60%. Pilote a Sfax.")
+                        "la latence des applications IoT urbaines de 60%. Pilote a Sfax.")
                 .keywords("IoT, edge computing, cloud hybride, smart city")
                 .doi("10.1000/def789")
                 .pdfUrl("https://arxiv.org/pdf/2303.00003")
@@ -239,7 +248,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("LLM Fine-Tuning pour l'Arabe Dialectal Tunisien")
                 .abstractText("Adaptation de LLaMA-3 et Mistral sur un corpus de 500K phrases en arabe " +
-                              "tunisien. Amelioration du score BLEU de 18 points.")
+                        "tunisien. Amelioration du score BLEU de 18 points.")
                 .keywords("LLM, NLP, arabe dialectal, fine-tuning, LLaMA")
                 .doi("10.1000/ghi012")
                 .pdfUrl("https://arxiv.org/pdf/2401.00004")
@@ -253,7 +262,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("Tableau de Bord Temps Reel pour la Chaine d'Approvisionnement")
                 .abstractText("Plateforme BI avec Kafka, Spark Streaming et Grafana. " +
-                              "Reduction du delai de detection des anomalies de 4h a 3 minutes.")
+                        "Reduction du delai de detection des anomalies de 4h a 3 minutes.")
                 .keywords("BI, Kafka, Spark, Grafana, temps reel, logistique")
                 .doi(null)
                 .pdfUrl(null)
@@ -267,7 +276,7 @@ public class DataLoader implements CommandLineRunner {
         publicationRepository.save(Publication.builder()
                 .title("Securisation des Conteneurs Docker en Environnement Multi-Tenant")
                 .abstractText("Vulnerabilites des configurations Docker par defaut et framework de " +
-                              "durcissement automatise base sur les benchmarks CIS.")
+                        "durcissement automatise base sur les benchmarks CIS.")
                 .keywords("Docker, conteneurisation, securite, CIS, multi-tenant")
                 .doi("10.1000/jkl345")
                 .pdfUrl("https://arxiv.org/pdf/2404.00006")
@@ -282,7 +291,7 @@ public class DataLoader implements CommandLineRunner {
         announcementRepository.save(Announcement.builder()
                 .title("Bienvenue sur la plateforme IA-Technology !")
                 .content("Nous sommes ravis de lancer officiellement le portail de gestion de la recherche. " +
-                         "Consultez les publications, domaines et profils des chercheurs.")
+                        "Consultez les publications, domaines et profils des chercheurs.")
                 .pinned(true)
                 .createdBy(moderator)
                 .build());
@@ -290,7 +299,7 @@ public class DataLoader implements CommandLineRunner {
         announcementRepository.save(Announcement.builder()
                 .title("Appel a contributions - Conference IA-Tech 2025")
                 .content("Soumission des articles ouverte jusqu'au 30 juin 2025. " +
-                         "Themes : LLM, cybersecurite, IoT et edge computing.")
+                        "Themes : LLM, cybersecurite, IoT et edge computing.")
                 .pinned(true)
                 .createdBy(moderator)
                 .build());
@@ -305,7 +314,7 @@ public class DataLoader implements CommandLineRunner {
         announcementRepository.save(Announcement.builder()
                 .title("Maintenance programmee - 20 avril 2025")
                 .content("Maintenance technique le 20 avril 2025 de 02h a 06h (UTC+1). " +
-                         "La plateforme sera temporairement indisponible.")
+                        "La plateforme sera temporairement indisponible.")
                 .pinned(false)
                 .createdBy(admin)
                 .build());

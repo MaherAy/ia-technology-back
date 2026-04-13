@@ -1,5 +1,5 @@
 // dto/request/ResearcherRequestDTO.java
-package com.project.webProject.dtos;
+package com.project.webProject.dtos.request;
 
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.Set;
 
 @Data
-public class ResearcherRequestDTO {
+public class ResearcherRequest {
 
     @Size(max = 100)
     private String institution;

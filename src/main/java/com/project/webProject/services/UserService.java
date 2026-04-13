@@ -1,7 +1,7 @@
 // services/UserService.java
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.UserRequestDTO;
+import com.project.webProject.dtos.request.UserRequest;
 import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
 import com.project.webProject.enums.RoleName;
@@ -21,7 +21,7 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public User create(UserRequestDTO dto) {
+    public User create(UserRequest dto) {
         User user = new User();
         user.setFirstName(dto.getFirstName());
         user.setLastName(dto.getLastName());

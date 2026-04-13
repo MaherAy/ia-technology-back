@@ -1,5 +1,6 @@
 package com.project.webProject.controllers;
 
+import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.services.ResearcherService;
 import lombok.RequiredArgsConstructor;
@@ -17,31 +18,28 @@ public class ResearcherController {
 
     private final ResearcherService researcherService;
 
-    // GET /api/researchers
     @GetMapping
-    public ResponseEntity<List<Researcher>> getAllResearchers() {
-        return ResponseEntity.ok(researcherService.getAllResearchers());
+    public ResponseEntity<ApiResponse<List<Researcher>>> getAllResearchers() {
+        List<Researcher> researchers = researcherService.getAllResearchers();
+        return ResponseEntity.ok(ApiResponse.success(researchers, "Researchers retrieved successfully"));
     }
 
-    // GET /api/researchers/{id}
     @GetMapping("/{id}")
-    public ResponseEntity<Researcher> getResearcherById(@PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(researcherService.getResearcherById(id));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+    public ResponseEntity<ApiResponse<Researcher>> getResearcherById(@PathVariable Long id) {
+        Researcher researcher = researcherService.getResearcherById(id);
+        return ResponseEntity.ok(ApiResponse.success(researcher, "Researcher retrieved successfully"));
     }
 
-    // GET /api/researchers/search?keyword=...
     @GetMapping("/search")
-    public ResponseEntity<List<Researcher>> searchResearchers(@RequestParam String keyword) {
-        return ResponseEntity.ok(researcherService.searchResearchers(keyword));
+    public ResponseEntity<ApiResponse<List<Researcher>>> searchResearchersByName(
+            @RequestParam String keyword) {
+        List<Researcher> researchers = researcherService.searchResearchers(keyword);
+        return ResponseEntity.ok(ApiResponse.success(researchers, "Search completed successfully"));
     }
 
-    // GET /api/researchers/domain/{domainId}
-    @GetMapping("/domain/{domainId}")
-    public ResponseEntity<List<Researcher>> getResearchersByDomain(@PathVariable Long domainId) {
-        return ResponseEntity.ok(researcherService.getResearchersByDomain(domainId));
+    @GetMapping("/domain/{name}")
+    public ResponseEntity<ApiResponse<List<Researcher>>> getResearchersByDomain(@PathVariable String name) {
+        List<Researcher> researchers = researcherService.getResearchersByDomain(name);
+        return ResponseEntity.ok(ApiResponse.success(researchers, "Researchers by domain retrieved successfully"));
     }
 }

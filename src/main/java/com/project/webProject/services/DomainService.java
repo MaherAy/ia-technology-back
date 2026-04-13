@@ -1,7 +1,7 @@
 // services/DomainService.java
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.DomainRequestDTO;
+import com.project.webProject.dtos.request.DomainRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.repositories.DomainRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class DomainService {
     private final DomainRepository domainRepository;
 
     // CRUD - Create
-    public Domain createDomain(DomainRequestDTO dto) {
+    public Domain createDomain(DomainRequest dto) {
         log.info("Création d'un nouveau domaine: {}", dto.getName());
 
         if (domainRepository.existsByName(dto.getName())) {
@@ -51,7 +51,7 @@ public class DomainService {
     }
 
     // CRUD - Update
-    public Domain updateDomain(Long id, DomainRequestDTO dto) {
+    public Domain updateDomain(Long id, DomainRequest dto) {
         log.info("Mise à jour du domaine avec ID: {}", id);
 
         Domain domain = getDomainById(id);
