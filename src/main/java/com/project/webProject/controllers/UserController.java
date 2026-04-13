@@ -1,6 +1,6 @@
 package com.project.webProject.controllers;
 
-import com.project.webProject.dtos.response.UserRequestDTO;
+import com.project.webProject.dtos.request.UserRequestDTO;
 import com.project.webProject.entities.User;
 import com.project.webProject.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;

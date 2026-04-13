@@ -1,7 +1,7 @@
 // services/UserService.java
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.response.UserRequestDTO;
+import com.project.webProject.dtos.request.UserRequestDTO;
 import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
 import com.project.webProject.enums.RoleName;

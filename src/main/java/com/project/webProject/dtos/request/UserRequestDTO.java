@@ -1,5 +1,5 @@
 // dto/request/UserAccountRequestDTO.java
-package com.project.webProject.dtos.response;
+package com.project.webProject.dtos.request;
 
 import com.project.webProject.enums.RoleName;
 import jakarta.validation.constraints.Email;
