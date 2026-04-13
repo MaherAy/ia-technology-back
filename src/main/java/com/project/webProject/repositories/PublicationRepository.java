@@ -10,9 +10,19 @@ import java.util.Optional;
 
 @Repository
 public interface PublicationRepository extends JpaRepository<Publication, Long> {
-    List<Publication> findByStatus(PublicationStatus status);
-    List<Publication> findByResearchersId(Long researcherId);
-    Optional<Publication> findByDoi(String doi);
-    List<Publication> findByTitleContainingIgnoreCase(String title);
-}
 
+    // Find by status
+    List<Publication> findByStatus(PublicationStatus status);
+
+    // Find by DOI
+    Optional<Publication> findByDoi(String doi);
+
+    // Find by title (contient ignore case)
+    List<Publication> findByTitleContainingIgnoreCase(String title);
+
+    // Find by researcher id
+    List<Publication> findByResearchersId(Long researcherId);
+
+    // Find by domain id
+    List<Publication> findByDomainId(Long domainId);
+}

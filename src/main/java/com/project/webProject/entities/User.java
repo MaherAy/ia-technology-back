@@ -1,13 +1,12 @@
 package com.project.webProject.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(
@@ -45,7 +44,7 @@ public class User {
 
     @Column(nullable = false)
     @Builder.Default
-    private boolean enabled = true;
+    private Boolean enabled = true;
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -57,6 +56,7 @@ public class User {
     // ManyToOne avec Role
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id")
+    @JsonIgnoreProperties("users")
     private Role role;
 
     // OneToOne optionnel vers Researcher

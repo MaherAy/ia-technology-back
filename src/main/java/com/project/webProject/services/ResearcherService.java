@@ -1,90 +1,168 @@
+// services/ResearcherService.java
 package com.project.webProject.services;
 
+import com.project.webProject.dtos.request.ResearcherRequest;
+import com.project.webProject.entities.Domain;
 import com.project.webProject.entities.Researcher;
+import com.project.webProject.entities.User;
+import com.project.webProject.repositories.DomainRepository;
 import com.project.webProject.repositories.ResearcherRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.project.webProject.repositories.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional
 public class ResearcherService {
-/*
-    @Autowired
-    private ResearcherRepository researcherRepository;
 
-    // CREATE
-    public Researcher createResearcher(Researcher researcher) {
+    private final ResearcherRepository researcherRepository;
+    private final DomainRepository domainRepository;
+    private final UserRepository userRepository;
+
+    // CRUD - Create
+    public Researcher createResearcher(ResearcherRequest dto) {
+        log.info("Création d'un nouveau chercheur");
+
+        Researcher researcher = Researcher.builder()
+                .institution(dto.getInstitution())
+                .position(dto.getPosition())
+                .bio(dto.getBio())
+                .photoUrl(dto.getPhotoUrl())
+                .orcidId(dto.getOrcidId())
+                .build();
+
+        // Associer les domaines
+        if (dto.getDomainIds() != null && !dto.getDomainIds().isEmpty()) {
+            Set<Domain> domains = new HashSet<>();
+            for (Long domainId : dto.getDomainIds()) {
+                Domain domain = domainRepository.findById(domainId)
+                        .orElseThrow(() -> new RuntimeException("Domaine non trouvé avec ID: " + domainId));
+                domains.add(domain);
+            }
+            researcher.setDomains(domains);
+        }
+
+        // Associer un utilisateur existant (optionnel)
+        if (dto.getUserId() != null) {
+            User user = userRepository.findById(dto.getUserId())
+                    .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé avec ID: " + dto.getUserId()));
+
+            if (researcherRepository.existsByUserId(dto.getUserId())) {
+                throw new RuntimeException("Cet utilisateur est déjà associé à un chercheur");
+            }
+
+            researcher.setUser(user);
+        }
+
         return researcherRepository.save(researcher);
     }
 
-    // READ - Get all researchers
+    // CRUD - Read (All)
+    @Transactional(readOnly = true)
     public List<Researcher> getAllResearchers() {
+        log.info("Récupération de tous les chercheurs");
         return researcherRepository.findAll();
     }
 
-    // READ - Get researcher by ID
-    public Optional<Researcher> getResearcherById(Long id) {
-        return researcherRepository.findById(id);
+    // CRUD - Read (By ID)
+    @Transactional(readOnly = true)
+    public Researcher getResearcherById(Long id) {
+        log.info("Récupération du chercheur avec ID: {}", id);
+        return researcherRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new RuntimeException("Chercheur non trouvé avec ID: " + id));
     }
 
-    // READ - Get researcher by email
-    public Optional<Researcher> getResearcherByEmail(String email) {
-        return researcherRepository.findByEmail(email);
-    }
+    // CRUD - Update
+    public Researcher updateResearcher(Long id, ResearcherRequest dto) {
+        log.info("Mise à jour du chercheur avec ID: {}", id);
 
-    // READ - Get researcher by ORCID ID
-    public Optional<Researcher> getResearcherByOrcidId(String orcidId) {
-        return researcherRepository.findByOrcidId(orcidId);
-    }
+        Researcher researcher = getResearcherById(id);
 
-    // READ - Get researchers by domain
-    public List<Researcher> getResearchersByDomain(Long domainId) {
-        return researcherRepository.findByDomainId(domainId);
-    }
+        researcher.setInstitution(dto.getInstitution());
+        researcher.setPosition(dto.getPosition());
+        researcher.setBio(dto.getBio());
+        researcher.setPhotoUrl(dto.getPhotoUrl());
+        researcher.setOrcidId(dto.getOrcidId());
 
-    // READ - Get researchers by institution
-    public List<Researcher> getResearchersByInstitution(String institution) {
-        return researcherRepository.findByInstitution(institution);
-    }
-
-    // UPDATE
-    public Researcher updateResearcher(Long id, Researcher researcherDetails) {
-        Optional<Researcher> researcher = researcherRepository.findById(id);
-        if (researcher.isPresent()) {
-            Researcher existingResearcher = researcher.get();
-
-            if (researcherDetails.getInstitution() != null) {
-                existingResearcher.setInstitution(researcherDetails.getInstitution());
+        // Mettre à jour les domaines
+        if (dto.getDomainIds() != null) {
+            Set<Domain> domains = new HashSet<>();
+            for (Long domainId : dto.getDomainIds()) {
+                Domain domain = domainRepository.findById(domainId)
+                        .orElseThrow(() -> new RuntimeException("Domaine non trouvé avec ID: " + domainId));
+                domains.add(domain);
             }
-            if (researcherDetails.getPosition() != null) {
-                existingResearcher.setPosition(researcherDetails.getPosition());
-            }
-            if (researcherDetails.getBio() != null) {
-                existingResearcher.setBio(researcherDetails.getBio());
-            }
-            if (researcherDetails.getPhotoUrl() != null) {
-                existingResearcher.setPhotoUrl(researcherDetails.getPhotoUrl());
-            }
-            if (researcherDetails.getOrcidId() != null) {
-                existingResearcher.setOrcidId(researcherDetails.getOrcidId());
-            }
-
-            return researcherRepository.save(existingResearcher);
+            researcher.setDomains(domains);
         }
-        return null;
+
+        return researcherRepository.save(researcher);
     }
 
-    // DELETE
+    // CRUD - Delete
     public void deleteResearcher(Long id) {
-        researcherRepository.deleteById(id);
+        log.info("Suppression du chercheur avec ID: {}", id);
+
+        Researcher researcher = getResearcherById(id);
+
+        // Dissocier le chercheur des publications avant suppression
+        researcher.getPublications().forEach(publication ->
+                publication.getResearchers().remove(researcher));
+        researcher.getPublications().clear();
+
+        researcherRepository.delete(researcher);
+        log.info("Chercheur supprimé avec succès: {}", id);
     }
 
-    // DELETE all
-    public void deleteAllResearchers() {
-        researcherRepository.deleteAll();
+    // Search
+    @Transactional(readOnly = true)
+    public List<Researcher> searchResearchers(String keyword) {
+        log.info("Recherche de chercheurs avec mot-clé: {}", keyword);
+        return researcherRepository.search(keyword);
     }
 
- */
+    // Find by domain
+    @Transactional(readOnly = true)
+    public List<Researcher> getResearchersByDomain(String name) {
+        log.info("Récupération des chercheurs du domaine: {}", name);
+        return researcherRepository.findByDomain(name);
+    }
+
+
+    @Transactional
+    public Researcher uploadPhoto(Long id, MultipartFile file) {
+        Researcher researcher = researcherRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Researcher not found with id: " + id));
+
+        try {
+            // Créer le dossier uploads s'il n'existe pas
+            String uploadDir = "uploads/researchers/";
+            Files.createDirectories(Paths.get(uploadDir));
+
+            // Générer un nom unique pour éviter les collisions
+            String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            Path filePath = Paths.get(uploadDir + filename);
+            Files.write(filePath, file.getBytes());
+
+            researcher.setPhotoUrl("/uploads/researchers/" + filename);
+            return researcherRepository.save(researcher);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Échec de l'upload de la photo", e);
+        }
+    }
 }
-
