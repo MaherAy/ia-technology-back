@@ -1,6 +1,6 @@
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.request.PublicationRequestDTO;
+import com.project.webProject.dtos.request.PublicationRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.entities.Researcher;
@@ -29,7 +29,7 @@ public class PublicationService {
     private ResearcherRepository researcherRepository;
 
     // CREATE
-    public Publication create(PublicationRequestDTO dto) {
+    public Publication create(PublicationRequest dto) {
         Publication publication = new Publication();
         publication.setTitle(dto.getTitle());
         publication.setAbstractText(dto.getAbstractText());
@@ -98,7 +98,7 @@ public class PublicationService {
     }
 
     // UPDATE - Update publication
-    public Publication updatePublication(Long id, PublicationRequestDTO publicationDetails) {
+    public Publication updatePublication(Long id, PublicationRequest publicationDetails) {
         Publication publication = findById(id);
         publication.setTitle(publicationDetails.getTitle());
         publication.setAbstractText(publicationDetails.getAbstractText());

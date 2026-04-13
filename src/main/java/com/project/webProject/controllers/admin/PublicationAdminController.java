@@ -1,8 +1,9 @@
 package com.project.webProject.controllers.admin;
 
-import com.project.webProject.dtos.request.PublicationRequestDTO;
+import com.project.webProject.dtos.request.PublicationRequest;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.services.PublicationService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +15,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/publications")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class PublicationAdminController {
 
     private final PublicationService publicationService;
@@ -37,18 +37,24 @@ public class PublicationAdminController {
 
     // Ajouter une publication
     @PostMapping
-    public ResponseEntity<Publication> createPublication(@RequestBody PublicationRequestDTO dto) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<Publication> createPublication(@RequestBody PublicationRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(publicationService.create(dto));
     }
 
     // Modifier une publication
     @PutMapping("/{id}")
-    public ResponseEntity<Publication> updatePublication(@PathVariable Long id, @RequestBody PublicationRequestDTO dto) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<Publication> updatePublication(@PathVariable Long id, @RequestBody PublicationRequest dto) {
         return ResponseEntity.ok(publicationService.updatePublication(id, dto));
     }
 
     // Supprimer une publication
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Void> deletePublication(@PathVariable Long id) {
         publicationService.deletePublication(id);
         return ResponseEntity.noContent().build();

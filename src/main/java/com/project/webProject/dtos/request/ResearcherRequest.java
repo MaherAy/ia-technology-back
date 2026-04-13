@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.Set;
 
 @Data
-public class ResearcherRequestDTO {
+public class ResearcherRequest {
 
     @Size(max = 100)
     private String institution;

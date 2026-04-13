@@ -1,8 +1,9 @@
 package com.project.webProject.controllers.admin;
 
-import com.project.webProject.dtos.request.ResearcherRequestDTO;
+import com.project.webProject.dtos.request.ResearcherRequest;
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.services.ResearcherService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,25 +15,29 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/researchers")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class ResearcherAdminController {
 
     private final ResearcherService researcherService;
 
     // Ajouter un chercheur
     @PostMapping
-    public ResponseEntity<Researcher> createResearcher(@RequestBody ResearcherRequestDTO dto) {
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<Researcher> createResearcher(@RequestBody ResearcherRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(researcherService.createResearcher(dto));
     }
 
     // Modifier un chercheur
     @PutMapping("/{id}")
-    public ResponseEntity<Researcher> updateResearcher(@PathVariable Long id, @RequestBody ResearcherRequestDTO dto) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "Bearer Authentication")
+    public ResponseEntity<Researcher> updateResearcher(@PathVariable Long id, @RequestBody ResearcherRequest dto) {
         return ResponseEntity.ok(researcherService.updateResearcher(id, dto));
     }
 
     // Supprimer un chercheur
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Void> deleteResearcher(@PathVariable Long id) {
         researcherService.deleteResearcher(id);
         return ResponseEntity.noContent().build();

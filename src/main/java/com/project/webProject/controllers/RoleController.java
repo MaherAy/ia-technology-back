@@ -2,6 +2,7 @@ package com.project.webProject.controllers;
 
 import com.project.webProject.entities.Role;
 import com.project.webProject.services.RoleService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ public class RoleController {
 
     // CREATE - POST /api/roles
     @PostMapping
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<?> createRole(@RequestBody Role role) {
         try {
             Role createdRole = roleService.createRole(role);
@@ -46,6 +48,7 @@ public class RoleController {
 
     // UPDATE - PUT /api/roles/{id}
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Role> updateRole(@PathVariable Long id, @RequestBody Role roleDetails) {
         Role updatedRole = roleService.updateRole(id, roleDetails);
         if (updatedRole != null) {
@@ -57,6 +60,7 @@ public class RoleController {
 
     // DELETE - DELETE /api/roles/{id}
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Void> deleteRole(@PathVariable Long id) {
         roleService.deleteRole(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
@@ -64,6 +68,7 @@ public class RoleController {
 
     // DELETE - DELETE /api/roles
     @DeleteMapping
+    @SecurityRequirement(name = "Bearer Authentication")
     public ResponseEntity<Void> deleteAllRoles() {
         roleService.deleteAllRoles();
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

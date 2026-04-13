@@ -1,6 +1,5 @@
 package com.project.webProject.dtos.response;
 
-import com.project.webProject.entities.Role;
 
 import lombok.Builder;
 import lombok.Data;

@@ -2,6 +2,7 @@ package com.project.webProject.controllers;
 
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.services.ResearcherService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import java.util.List;
 @RequestMapping("/api/researchers")
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RequiredArgsConstructor
+@SecurityRequirement(name = "Bearer Authentication")
 public class ResearcherController {
 
     private final ResearcherService researcherService;

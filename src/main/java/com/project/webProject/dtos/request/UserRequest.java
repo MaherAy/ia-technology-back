@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 
 @Data
-public class UserRequestDTO {
+public class UserRequest {
 
     @NotBlank(message = "Le prénom est obligatoire")
     @Size(max = 50)

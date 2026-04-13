@@ -1,8 +1,9 @@
 package com.project.webProject.controllers;
 
-import com.project.webProject.dtos.request.UserRequestDTO;
+import com.project.webProject.dtos.request.UserRequest;
 import com.project.webProject.entities.User;
 import com.project.webProject.services.UserService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/users")
 @CrossOrigin(origins = "*", maxAge = 3600)
+@SecurityRequirement(name = "Bearer Authentication")
 public class UserController {
 
     @Autowired
@@ -20,15 +22,7 @@ public class UserController {
 
     // CREATE - POST /api/users
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody UserRequestDTO dto) {
-        User createdUser = userService.create(dto);
-        return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
-    }
-
-    // REGISTER - POST /api/users/register (endpoint public, crée toujours un ROLE_USER)
-    @PostMapping("/register")
-    public ResponseEntity<User> register(@RequestBody UserRequestDTO dto) {
-        dto.setRoleName(com.project.webProject.enums.RoleName.ROLE_USER);
+    public ResponseEntity<User> createUser(@RequestBody UserRequest dto) {
         User createdUser = userService.create(dto);
         return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
     }

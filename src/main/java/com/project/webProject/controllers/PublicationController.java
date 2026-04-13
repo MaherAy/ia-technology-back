@@ -1,9 +1,10 @@
 package com.project.webProject.controllers;
 
-import com.project.webProject.dtos.request.PublicationRequestDTO;
+import com.project.webProject.dtos.request.PublicationRequest;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.enums.PublicationStatus;
 import com.project.webProject.services.PublicationService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/publications")
 @CrossOrigin(origins = "*", maxAge = 3600)
+@SecurityRequirement(name = "Bearer Authentication")
 public class PublicationController {
 
     @Autowired
@@ -22,7 +24,7 @@ public class PublicationController {
 
     // CREATE - POST /api/publications
     @PostMapping
-    public ResponseEntity<Publication> createPublication(@RequestBody PublicationRequestDTO publication) {
+    public ResponseEntity<Publication> createPublication(@RequestBody PublicationRequest publication) {
         Publication createdPublication = publicationService.create(publication);
         return new ResponseEntity<>(createdPublication, HttpStatus.CREATED);
     }
@@ -84,7 +86,7 @@ public class PublicationController {
     // UPDATE - PUT /api/publications/{id}
     @PutMapping("/{id}")
     public ResponseEntity<Publication> updatePublication(@PathVariable Long id,
-                                                         @RequestBody PublicationRequestDTO publicationDetails) {
+                                                         @RequestBody PublicationRequest publicationDetails) {
         Publication updatedPublication = publicationService.updatePublication(id, publicationDetails);
         if (updatedPublication != null) {
             return new ResponseEntity<>(updatedPublication, HttpStatus.OK);

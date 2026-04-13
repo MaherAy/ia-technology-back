@@ -1,8 +1,9 @@
 package com.project.webProject.controllers.admin;
 
-import com.project.webProject.dtos.request.DomainRequestDTO;
+import com.project.webProject.dtos.request.DomainRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.services.DomainService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,25 +15,30 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/admin/domains")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('ADMIN')")
 public class DomainAdminController {
 
     private final DomainService domainService;
 
     // Ajouter un domaine
     @PostMapping
-    public ResponseEntity<Domain> createDomain(@RequestBody DomainRequestDTO dto) {
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Domain> createDomain(@RequestBody DomainRequest dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(domainService.createDomain(dto));
     }
 
     // Modifier un domaine
     @PutMapping("/{id}")
-    public ResponseEntity<Domain> updateDomain(@PathVariable Long id, @RequestBody DomainRequestDTO dto) {
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Domain> updateDomain(@PathVariable Long id, @RequestBody DomainRequest dto) {
         return ResponseEntity.ok(domainService.updateDomain(id, dto));
     }
 
     // Supprimer un domaine
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteDomain(@PathVariable Long id) {
         domainService.deleteDomain(id);
         return ResponseEntity.noContent().build();

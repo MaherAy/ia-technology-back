@@ -1,7 +1,7 @@
 // services/ResearcherService.java
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.request.ResearcherRequestDTO;
+import com.project.webProject.dtos.request.ResearcherRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.entities.User;
@@ -28,7 +28,7 @@ public class ResearcherService {
     private final UserRepository userRepository;
 
     // CRUD - Create
-    public Researcher createResearcher(ResearcherRequestDTO dto) {
+    public Researcher createResearcher(ResearcherRequest dto) {
         log.info("Création d'un nouveau chercheur");
 
         Researcher researcher = Researcher.builder()
@@ -81,7 +81,7 @@ public class ResearcherService {
     }
 
     // CRUD - Update
-    public Researcher updateResearcher(Long id, ResearcherRequestDTO dto) {
+    public Researcher updateResearcher(Long id, ResearcherRequest dto) {
         log.info("Mise à jour du chercheur avec ID: {}", id);
 
         Researcher researcher = getResearcherById(id);

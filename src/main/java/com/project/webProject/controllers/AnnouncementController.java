@@ -2,9 +2,11 @@ package com.project.webProject.controllers;
 
 import com.project.webProject.entities.Announcement;
 import com.project.webProject.services.AnnouncementService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +22,8 @@ public class AnnouncementController {
 
     // CREATE - POST /api/announcements
     @PostMapping
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Announcement> createAnnouncement(@RequestBody Announcement announcement) {
         Announcement createdAnnouncement = announcementService.createAnnouncement(announcement);
         return new ResponseEntity<>(createdAnnouncement, HttpStatus.CREATED);
@@ -49,6 +53,8 @@ public class AnnouncementController {
 
     // UPDATE - PUT /api/announcements/{id}
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Announcement> updateAnnouncement(@PathVariable Long id, @RequestBody Announcement announcementDetails) {
         Announcement updatedAnnouncement = announcementService.updateAnnouncement(id, announcementDetails);
         if (updatedAnnouncement != null) {
@@ -60,6 +66,8 @@ public class AnnouncementController {
 
     // DELETE - DELETE /api/announcements/{id}
     @DeleteMapping("/{id}")
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteAnnouncement(@PathVariable Long id) {
         announcementService.deleteAnnouncement(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
@@ -67,6 +75,8 @@ public class AnnouncementController {
 
     // DELETE - DELETE /api/announcements
     @DeleteMapping
+    @SecurityRequirement(name = "Bearer Authentication")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteAllAnnouncements() {
         announcementService.deleteAllAnnouncements();
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

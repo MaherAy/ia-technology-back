@@ -1,8 +1,9 @@
 package com.project.webProject.controllers;
 
-import com.project.webProject.dtos.request.DomainRequestDTO;
+import com.project.webProject.dtos.request.DomainRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.services.DomainService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,17 +14,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/domains")
 @CrossOrigin(origins = "*", maxAge = 3600)
+@SecurityRequirement(name = "Bearer Authentication")
 public class DomainController {
 
     @Autowired
     private DomainService domainService;
-
-    // CREATE - POST /api/domains
-    @PostMapping
-    public ResponseEntity<Domain> createDomain(@RequestBody DomainRequestDTO dto) {
-        Domain createdDomain = domainService.createDomain(dto);
-        return new ResponseEntity<>(createdDomain, HttpStatus.CREATED);
-    }
 
     // READ - GET /api/domains
     @GetMapping
@@ -50,25 +45,4 @@ public class DomainController {
         return new ResponseEntity<>(domains, HttpStatus.OK);
     }
 
-    // UPDATE - PUT /api/domains/{id}
-    @PutMapping("/{id}")
-    public ResponseEntity<Domain> updateDomain(@PathVariable Long id, @RequestBody DomainRequestDTO dto) {
-        try {
-            Domain updatedDomain = domainService.updateDomain(id, dto);
-            return new ResponseEntity<>(updatedDomain, HttpStatus.OK);
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
-
-    // DELETE - DELETE /api/domains/{id}
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteDomain(@PathVariable Long id) {
-        try {
-            domainService.deleteDomain(id);
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        } catch (RuntimeException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-    }
 }

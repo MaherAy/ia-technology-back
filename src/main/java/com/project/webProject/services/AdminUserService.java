@@ -1,7 +1,7 @@
 // services/AdminUserService.java (Gestion des comptes utilisateurs par l'admin)
 package com.project.webProject.services;
 
-import com.project.webProject.dtos.request.UserRequestDTO;
+import com.project.webProject.dtos.request.UserRequest;
 import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
 import com.project.webProject.enums.RoleName;
@@ -26,7 +26,7 @@ public class AdminUserService {
     private final PasswordEncoder passwordEncoder;
 
     // Créer un compte utilisateur
-    public User createUser(UserRequestDTO dto) {
+    public User createUser(UserRequest dto) {
         log.info("Création d'un nouvel utilisateur: {}", dto.getUsername());
 
         // Vérifier les doublons

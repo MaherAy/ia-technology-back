@@ -76,7 +76,7 @@ public class SecurityConfig {
                         ).permitAll()
                         // Role-based access
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/researcher/**").hasAnyRole("RESEARCHER", "ADMIN")
+                        .requestMatchers("/api/researcher/**").hasAnyRole( "ADMIN")
                         // Everything else requires authentication
                         .anyRequest().authenticated()
                 )
