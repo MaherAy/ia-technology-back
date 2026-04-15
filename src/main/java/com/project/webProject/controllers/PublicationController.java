@@ -3,6 +3,7 @@ package com.project.webProject.controllers;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.enums.PublicationStatus;
+import com.project.webProject.services.InteractionService;
 import com.project.webProject.services.PublicationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,17 +20,30 @@ import java.util.Optional;
 public class PublicationController {
 
     private final PublicationService publicationService;
-
+    private final InteractionService interactionService;
     @GetMapping
     public ResponseEntity<ApiResponse<List<Publication>>> getAllPublications() {
         List<Publication> publications = publicationService.findAll();
         return ResponseEntity.ok(ApiResponse.success(publications, "Publications retrieved successfully"));
     }
 
-    @GetMapping("/{id}")
+   /* @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Publication>> getPublicationById(@PathVariable Long id) {
         Publication publication = publicationService.findById(id);
         return ResponseEntity.ok(ApiResponse.success(publication, "Publication retrieved successfully"));
+    }*/
+    @GetMapping("/{id}")
+    public ResponseEntity<Publication> getPublication(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId
+    ) {
+        Publication pub = publicationService.findById(id);
+
+        if (userId != null) {
+            interactionService.recordInteraction(userId, id, "VIEW");
+        }
+
+        return ResponseEntity.ok(pub);
     }
 
     @GetMapping("/status/{status}")

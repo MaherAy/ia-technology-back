@@ -17,7 +17,7 @@ public class RecommendationController {
     }
 
     @GetMapping("/{userId}")
-    public String getRecommendations(@PathVariable Long userId) {
+    public Object getRecommendations(@PathVariable Long userId) {
         return service.getRecommendations(userId);
     }
 }
