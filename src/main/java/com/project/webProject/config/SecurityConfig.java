@@ -66,13 +66,9 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
-<<<<<<< HEAD
-                    .requestMatchers("/api/auth/**","/api/publications/**", "/uploads/**").permitAll()
-=======
                         .requestMatchers("/api/interactions/**").permitAll()
                         .requestMatchers("/api/recommendations/**").permitAll()
-                        .requestMatchers("/api/auth/**","/api/publications/**").permitAll()
->>>>>>> origin/master-zeineb
+                        .requestMatchers("/api/auth/**","/api/publications/**", "/uploads/**").permitAll()
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",

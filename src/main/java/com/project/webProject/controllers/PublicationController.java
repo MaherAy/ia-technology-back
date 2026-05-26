@@ -3,10 +3,7 @@ package com.project.webProject.controllers;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Publication;
 import com.project.webProject.enums.PublicationStatus;
-<<<<<<< HEAD
-=======
 import com.project.webProject.services.InteractionService;
->>>>>>> origin/master-zeineb
 import com.project.webProject.services.PublicationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
