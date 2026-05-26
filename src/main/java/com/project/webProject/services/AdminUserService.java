@@ -114,37 +114,4 @@ public class AdminUserService {
         log.info("Récupération des utilisateurs avec le rôle: {}", roleName);
         return userRepository.findByRoleName(roleName);
     }
-
-    // Mettre à jour partiellement un utilisateur (champs optionnels)
-    public User updateUser(Long userId, com.project.webProject.dtos.request.UserUpdateRequest dto) {
-        log.info("Mise à jour partielle de l'utilisateur {}", userId);
-
-        User user = getUserById(userId);
-
-        if (dto.getFirstName() != null) {
-            user.setFirstName(dto.getFirstName());
-        }
-        if (dto.getLastName() != null) {
-            user.setLastName(dto.getLastName());
-        }
-        if (dto.getEmail() != null) {
-            user.setEmail(dto.getEmail());
-        }
-        if (dto.getUsername() != null) {
-            user.setUsername(dto.getUsername());
-        }
-        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(dto.getPassword()));
-        }
-        if (dto.getRoleName() != null) {
-            Role newRole = roleRepository.findByName(dto.getRoleName())
-                    .orElseThrow(() -> new RuntimeException("Rôle non trouvé: " + dto.getRoleName()));
-            user.setRole(newRole);
-        }
-        if (dto.getEnabled() != null) {
-            user.setEnabled(dto.getEnabled());
-        }
-
-        return userRepository.save(user);
-    }
 }

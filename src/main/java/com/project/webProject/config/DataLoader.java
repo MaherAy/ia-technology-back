@@ -35,10 +35,15 @@ public class DataLoader implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
+        if (roleRepository.count() > 0) {
+            log.info("Data already exists, skipping DataLoader...");
+            return;
+        }
         log.info("DataLoader : nettoyage des données existantes...");
 
         // ── Suppression dans l'ordre des dépendances FK ───────────────────────
         try {
+            entityManager.createNativeQuery("DELETE FROM interactions").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM announcements").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM publication_researchers").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM publications").executeUpdate();

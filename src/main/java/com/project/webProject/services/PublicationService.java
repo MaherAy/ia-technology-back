@@ -175,12 +175,4 @@ public class PublicationService {
 
         return publicationRepository.save(publication);
     }
-
-    public Publication archivePublication(Long id) {
-        Publication publication = publicationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Publication not found with id: " + id));
-
-        publication.setStatus(PublicationStatus.ARCHIVED);
-        return publicationRepository.save(publication);
-    }
 }

@@ -10,6 +10,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -43,6 +44,9 @@ public class Publication {
     @Column(length = 255)
     private String journal;
 
+    @Column(columnDefinition = "FLOAT8[]")
+    private Double[] embedding;
+
     private LocalDate publicationDate;
 
     @Enumerated(EnumType.STRING)
@@ -62,6 +66,9 @@ public class Publication {
     @JoinColumn(name = "domain_id")
     @JsonIgnoreProperties({"researchers", "publications"})
     private Domain domain;
+
+    @OneToMany(mappedBy = "publication", cascade = CascadeType.ALL)
+    private List<Interaction> interactions;
 
     // ManyToMany vers Researcher (côté propriétaire)
     @ManyToMany(fetch = FetchType.LAZY)

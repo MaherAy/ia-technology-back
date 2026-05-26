@@ -29,7 +29,7 @@ public class AnnouncementSecuredController {
             @RequestBody AnnouncementRequest dto,
             @AuthenticationPrincipal UserDetails userDetails) {
         // Récupérer l'ID du modérateur connecté depuis le token JWT
-        Long moderatorId = ((com.project.webProject.security.UserPrincipal) userDetails).getId();
+        Long moderatorId = ((com.project.webProject.entities.User) userDetails).getId();
         Announcement created = announcementService.create(dto, moderatorId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)

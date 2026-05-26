@@ -59,11 +59,4 @@ public class PublicationSecuredController {
         Publication validatedPublication = publicationService.validatePublication(id);
         return ResponseEntity.ok(ApiResponse.success(validatedPublication, "Publication validated and published successfully"));
     }
-
-    @PatchMapping("/{id}/archive")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Void>> archivePublication(@PathVariable Long id) {
-        publicationService.archivePublication(id);
-        return ResponseEntity.ok(ApiResponse.success(null, "Publication archived successfully"));
-    }
 }

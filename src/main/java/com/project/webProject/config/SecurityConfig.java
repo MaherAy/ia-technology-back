@@ -66,7 +66,13 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
+<<<<<<< HEAD
                     .requestMatchers("/api/auth/**","/api/publications/**", "/uploads/**").permitAll()
+=======
+                        .requestMatchers("/api/interactions/**").permitAll()
+                        .requestMatchers("/api/recommendations/**").permitAll()
+                        .requestMatchers("/api/auth/**","/api/publications/**").permitAll()
+>>>>>>> origin/master-zeineb
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
@@ -92,7 +98,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:4200","http://localhost:5173"));
+        config.setAllowedOrigins(List.of("http://localhost:3000", "http://localhost:4200"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);

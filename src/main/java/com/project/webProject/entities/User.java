@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(
@@ -62,4 +63,7 @@ public class User {
     // OneToOne optionnel vers Researcher
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Researcher researcher;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private List<Interaction> interactions;
 }
