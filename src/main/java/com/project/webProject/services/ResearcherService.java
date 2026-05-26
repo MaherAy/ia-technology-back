@@ -118,6 +118,13 @@ public class ResearcherService {
         log.info("Suppression du chercheur avec ID: {}", id);
 
         Researcher researcher = getResearcherById(id);
+        User linkedUser = researcher.getUser();
+
+        if (linkedUser != null && linkedUser.getResearcher() == researcher) {
+            linkedUser.setResearcher(null);
+        }
+
+        researcher.setUser(null);
 
         // Dissocier le chercheur des publications avant suppression
         researcher.getPublications().forEach(publication ->

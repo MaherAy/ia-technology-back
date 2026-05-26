@@ -24,6 +24,7 @@ public class AdminUserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ResearcherService researcherService;
 
     // Créer un compte utilisateur
     public User createUser(UserRequest dto) {
@@ -99,10 +100,11 @@ public class AdminUserService {
 
         User user = getUserById(id);
 
-        // Vérifier si l'utilisateur est associé à un chercheur
         if (user.getResearcher() != null) {
-            throw new RuntimeException("Impossible de supprimer cet utilisateur car il est associé à un chercheur");
+            researcherService.deleteResearcher(user.getResearcher().getId());
         }
+
+        user.setResearcher(null);
 
         userRepository.delete(user);
         log.info("Utilisateur supprimé avec succès: {}", id);
@@ -113,5 +115,37 @@ public class AdminUserService {
     public List<User> getUsersByRole(RoleName roleName) {
         log.info("Récupération des utilisateurs avec le rôle: {}", roleName);
         return userRepository.findByRoleName(roleName);
+    }
+    // Mettre à jour partiellement un utilisateur (champs optionnels)
+    public User updateUser(Long userId, com.project.webProject.dtos.request.UserUpdateRequest dto) {
+        log.info("Mise à jour partielle de l'utilisateur {}", userId);
+
+        User user = getUserById(userId);
+
+        if (dto.getFirstName() != null) {
+            user.setFirstName(dto.getFirstName());
+        }
+        if (dto.getLastName() != null) {
+            user.setLastName(dto.getLastName());
+        }
+        if (dto.getEmail() != null) {
+            user.setEmail(dto.getEmail());
+        }
+        if (dto.getUsername() != null) {
+            user.setUsername(dto.getUsername());
+        }
+        if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
+        if (dto.getRoleName() != null) {
+            Role newRole = roleRepository.findByName(dto.getRoleName())
+                    .orElseThrow(() -> new RuntimeException("Rôle non trouvé: " + dto.getRoleName()));
+            user.setRole(newRole);
+        }
+        if (dto.getEnabled() != null) {
+            user.setEnabled(dto.getEnabled());
+        }
+
+        return userRepository.save(user);
     }
 }

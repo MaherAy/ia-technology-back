@@ -28,8 +28,7 @@ public class PublicationSecuredController {
                 .body(ApiResponse.success(created, "Publication created successfully"));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<Publication>> updatePublication(@PathVariable Long id,
-                                                                      @RequestBody PublicationRequest publicationDetails) {
+    public ResponseEntity<ApiResponse<Publication>> updatePublication(@PathVariable Long id,@RequestBody PublicationRequest publicationDetails) {
         Publication updatedPublication = publicationService.updatePublication(id, publicationDetails);
         if (updatedPublication != null) {
             return ResponseEntity.ok(ApiResponse.success(updatedPublication, "Publication updated successfully"));
@@ -58,5 +57,11 @@ public class PublicationSecuredController {
     public ResponseEntity<ApiResponse<Publication>> validatePublication(@PathVariable Long id) {
         Publication validatedPublication = publicationService.validatePublication(id);
         return ResponseEntity.ok(ApiResponse.success(validatedPublication, "Publication validated and published successfully"));
+    }
+    @PatchMapping("/{id}/archive")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> archivePublication(@PathVariable Long id) {
+        publicationService.archivePublication(id);
+        return ResponseEntity.ok(ApiResponse.success(null, "Publication archived successfully"));
     }
 }

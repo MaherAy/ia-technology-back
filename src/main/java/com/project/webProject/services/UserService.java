@@ -10,6 +10,7 @@ import com.project.webProject.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ResearcherService researcherService;
 
     public User create(UserRequest dto) {
         User user = new User();
@@ -47,8 +49,16 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
     }
 
+    @Transactional
     public void delete(Long id) {
-        userRepository.deleteById(id);
+        User user = findById(id);
+
+        if (user.getResearcher() != null) {
+            researcherService.deleteResearcher(user.getResearcher().getId());
+        }
+
+        user.setResearcher(null);
+        userRepository.delete(user);
     }
 
     public User findByUsername(String username) {

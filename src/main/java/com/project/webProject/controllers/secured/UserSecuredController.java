@@ -1,8 +1,10 @@
 package com.project.webProject.controllers.secured;
 
 import com.project.webProject.dtos.request.UserRequest;
+import com.project.webProject.dtos.request.UserUpdateRequest;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.User;
+import com.project.webProject.services.AdminUserService;
 import com.project.webProject.services.UserService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ import java.util.List;
 public class UserSecuredController {
 
     private final UserService userService;
+    private final AdminUserService adminUserService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<User>> createUser(@RequestBody UserRequest dto) {
@@ -58,5 +61,11 @@ public class UserSecuredController {
     public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id) {
         userService.delete(id);
         return ResponseEntity.ok(ApiResponse.success(null, "User deleted successfully"));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<ApiResponse<User>> patchUser(@PathVariable Long id, @RequestBody UserUpdateRequest dto) {
+        User updated = adminUserService.updateUser(id, dto);
+        return ResponseEntity.ok(ApiResponse.success(updated, "User updated successfully"));
     }
 }

@@ -3,6 +3,7 @@ package com.project.webProject.controllers.secured;
 import com.project.webProject.dtos.request.AnnouncementRequest;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Announcement;
+import com.project.webProject.security.UserPrincipal;
 import com.project.webProject.services.AnnouncementService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +28,8 @@ public class AnnouncementSecuredController {
     @PostMapping
     public ResponseEntity<ApiResponse<Announcement>> create(
             @RequestBody AnnouncementRequest dto,
-            @AuthenticationPrincipal UserDetails userDetails) {
-        // Récupérer l'ID du modérateur connecté depuis le token JWT
-        Long moderatorId = ((com.project.webProject.entities.User) userDetails).getId();
+            @AuthenticationPrincipal UserPrincipal userPrincipal) {
+        Long moderatorId = userPrincipal.getId();
         Announcement created = announcementService.create(dto, moderatorId);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
