@@ -2,15 +2,20 @@
 package com.project.webProject.services;
 
 import com.project.webProject.dtos.request.ResearcherRequest;
+import com.project.webProject.dtos.request.UserRequest;
 import com.project.webProject.entities.Domain;
 import com.project.webProject.entities.Researcher;
+import com.project.webProject.entities.Role;
 import com.project.webProject.entities.User;
+import com.project.webProject.enums.RoleName;
 import com.project.webProject.repositories.DomainRepository;
 import com.project.webProject.repositories.ResearcherRepository;
+import com.project.webProject.repositories.RoleRepository;
 import com.project.webProject.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -31,19 +36,23 @@ import java.util.UUID;
 public class ResearcherService {
 
     private final ResearcherRepository researcherRepository;
+    private final RoleRepository roleRepository;
     private final DomainRepository domainRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
 
     // CRUD - Create
     public Researcher createResearcher(ResearcherRequest dto) {
         log.info("Création d'un nouveau chercheur");
-
+        User createdUser = this.createUser(dto.getUser());
         Researcher researcher = Researcher.builder()
                 .institution(dto.getInstitution())
                 .position(dto.getPosition())
                 .bio(dto.getBio())
                 .photoUrl(dto.getPhotoUrl())
                 .orcidId(dto.getOrcidId())
+                .user(createdUser)
                 .build();
 
         // Associer les domaines
@@ -171,5 +180,21 @@ public class ResearcherService {
         } catch (IOException e) {
             throw new RuntimeException("Échec de l'upload de la photo", e);
         }
+    }
+    public User createUser(UserRequest dto) {
+        User user = new User();
+        user.setFirstName(dto.getFirstName());
+        user.setLastName(dto.getLastName());
+        user.setEmail(dto.getEmail());
+        user.setUsername(dto.getUsername());
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        RoleName roleName = dto.getRoleName() != null ? dto.getRoleName() : RoleName.ROLE_USER;
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new RuntimeException("Rôle non trouvé"));
+        user.setRole(role);
+        user.setEnabled(dto.getEnabled());
+
+        return userRepository.save(user);
     }
 }

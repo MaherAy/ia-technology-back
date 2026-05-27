@@ -35,7 +35,7 @@ public class UserService {
         Role role = roleRepository.findByName(roleName)
                 .orElseThrow(() -> new RuntimeException("Rôle non trouvé"));
         user.setRole(role);
-        user.setEnabled(true);
+        user.setEnabled(dto.getEnabled());
 
         return userRepository.save(user);
     }
