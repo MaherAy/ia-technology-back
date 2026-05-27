@@ -1,5 +1,6 @@
 package com.project.webProject.services;
 
+import com.project.webProject.dtos.request.ChangePasswordRequest;
 import com.project.webProject.dtos.request.ProfileUpdateRequest;
 import com.project.webProject.dtos.response.ProfileResponse;
 import com.project.webProject.entities.Domain;
@@ -9,12 +10,16 @@ import com.project.webProject.exceptions.UserNotFoundException;
 import com.project.webProject.repositories.DomainRepository;
 import com.project.webProject.repositories.ResearcherRepository;
 import com.project.webProject.repositories.UserRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -28,6 +33,7 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final ResearcherRepository researcherRepository;
     private final DomainRepository domainRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional
     public ProfileResponse updateProfile(ProfileUpdateRequest request) {
@@ -146,5 +152,21 @@ public class ProfileService {
         }
 
         return responseBuilder.build();
+    }
+    public String changePassword( ChangePasswordRequest request) {
+
+        User currentUser = getCurrentUser();
+
+        if (!passwordEncoder.matches(request.getOldPassword(), currentUser.getPassword())) {
+            throw new BadCredentialsException("Ancien mot de passe incorrect");
+        }
+
+        if (passwordEncoder.matches(request.getNewPassword(), currentUser.getPassword())) {
+            throw new IllegalArgumentException("Le nouveau mot de passe doit être différent de l'ancien");
+        }
+
+        currentUser.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(currentUser);
+        return "Mot de passe modifié avec succés";
     }
 }
