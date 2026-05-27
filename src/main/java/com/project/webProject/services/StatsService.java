@@ -1,15 +1,9 @@
 package com.project.webProject.services;
 
 
-import com.project.webProject.dtos.response.DashboardResponseDTO;
-import com.project.webProject.dtos.response.DashboardStatsDTO;
-import com.project.webProject.dtos.response.RecentActivityDTO;
-import com.project.webProject.dtos.response.TopResearcherDTO;
+import com.project.webProject.dtos.response.*;
 import com.project.webProject.entities.Publication;
-import com.project.webProject.repositories.DomainRepository;
-import com.project.webProject.repositories.PublicationRepository;
-import com.project.webProject.repositories.ResearcherRepository;
-import com.project.webProject.repositories.UserRepository;
+import com.project.webProject.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -22,12 +16,14 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class DashboardService {
+public class StatsService {
 
     private final PublicationRepository publicationRepository;
     private final ResearcherRepository researcherRepository;
     private final DomainRepository domainRepository;
     private final UserRepository userRepository;
+    private final AnnouncementRepository announcementRepository;
+
 
     // ── Full dashboard snapshot ───────────────────────────────────────────────
 
@@ -107,4 +103,17 @@ public class DashboardService {
                 })
                 .orElse("Inconnu");
     }
+    public StatsSummaryDTO getStatsSummary() {
+        long publications = publicationRepository.count();
+        long researchers  = researcherRepository.count();
+        long domains      = domainRepository.count();
+        long annoucements = announcementRepository.count();
+        return StatsSummaryDTO.builder()
+                .totalPublications(publications)
+                .totalResearchers(researchers)
+                .totalDomains(domains)
+                .totalAnnouncements(annoucements)
+                .build();
+    }
+
 }
