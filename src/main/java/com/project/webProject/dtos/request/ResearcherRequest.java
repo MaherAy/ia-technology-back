@@ -9,6 +9,8 @@ import java.util.Set;
 @Data
 public class ResearcherRequest {
 
+    private UserRequest user;
+
     @Size(max = 100)
     private String institution;
 

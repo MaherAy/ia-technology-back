@@ -42,6 +42,9 @@ public class Publication {
     private String pdfUrl;
 
     @Column(length = 255)
+    private String imageUrl;
+
+    @Column(length = 255)
     private String journal;
 
     @Column(columnDefinition = "FLOAT8[]")

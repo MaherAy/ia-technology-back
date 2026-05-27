@@ -40,6 +40,7 @@ public class PublicationService {
         publication.setDoi(dto.getDoi());
         publication.setPdfUrl(dto.getPdfUrl());
         publication.setJournal(dto.getJournal());
+        publication.setImageUrl(dto.getImageUrl());
         publication.setPublicationDate(dto.getPublicationDate());
         publication.setStatus(dto.getStatus() != null ? dto.getStatus() : PublicationStatus.DRAFT);
 
@@ -111,6 +112,7 @@ public class PublicationService {
         publication.setJournal(publicationDetails.getJournal());
         publication.setPublicationDate(publicationDetails.getPublicationDate());
         publication.setStatus(publicationDetails.getStatus());
+        publication.setImageUrl(publicationDetails.getImageUrl());
         return publicationRepository.save(publication);
     }
 
@@ -149,6 +151,33 @@ public class PublicationService {
             Files.write(Paths.get(uploadDir + filename), file.getBytes());
 
             publication.setPdfUrl("/uploads/publications/" + filename);
+            return publicationRepository.save(publication);
+
+        } catch (IOException e) {
+            throw new RuntimeException("Échec de l'upload du PDF", e);
+        }
+    }
+
+    @Transactional
+    public Publication uploadImage(Long id, MultipartFile file) {
+        Publication publication = publicationRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Publication not found with id: " + id));
+
+        // Vérifier que c'est bien une image
+        if (!Objects.requireNonNull(file.getOriginalFilename()).endsWith(".jpg") ||
+                !Objects.requireNonNull(file.getOriginalFilename()).endsWith(".png") ||
+                !Objects.requireNonNull(file.getOriginalFilename()).endsWith(".jpeg")) {
+            throw new RuntimeException("Le fichier doit être une image de type .jpg / .png / .jpeg");
+        }
+
+        try {
+            String uploadDir = System.getProperty("user.dir") + "/uploads/publications/images";
+            Files.createDirectories(Paths.get(uploadDir));
+
+            String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            Files.write(Paths.get(uploadDir + filename), file.getBytes());
+
+            publication.setPdfUrl("/uploads/publications/images" + filename);
             return publicationRepository.save(publication);
 
         } catch (IOException e) {

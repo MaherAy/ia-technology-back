@@ -27,6 +27,9 @@ public class PublicationRequest {
     private String pdfUrl;
 
     @Size(max = 255)
+    private String imageUrl;
+
+    @Size(max = 255)
     private String journal;
 
     private LocalDate publicationDate;

@@ -35,10 +35,7 @@ public class DataLoader implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (roleRepository.count() > 0) {
-            log.info("Data already exists, skipping DataLoader...");
-            return;
-        }
+        if (userRepository.count()>0){return;}
         log.info("DataLoader : nettoyage des données existantes...");
 
         // ── Suppression dans l'ordre des dépendances FK ───────────────────────

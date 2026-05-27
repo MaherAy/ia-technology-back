@@ -32,4 +32,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.researcher WHERE u.id = :id")
     Optional<User> findByIdWithResearcher(@Param("id") Long id);
+
+    long count();
+
+    // Only count users with enabled = true
+    long countByEnabledTrue();
 }

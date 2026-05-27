@@ -13,6 +13,7 @@ import java.util.Optional;
 @Repository
 public interface DomainRepository extends JpaRepository<Domain, Long> {
 
+    long count();
     Optional<Domain> findByName(String name);
 
     boolean existsByName(String name);

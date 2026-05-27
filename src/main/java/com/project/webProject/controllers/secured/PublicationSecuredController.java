@@ -52,6 +52,14 @@ public class PublicationSecuredController {
         return ResponseEntity.ok(ApiResponse.success(updated, "PDF uploaded successfully"));
     }
 
+    @PostMapping("/{id}/upload-image")
+    public ResponseEntity<ApiResponse<Publication>> uploadImage(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+        Publication updated = publicationService.uploadImage(id, file);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Image uploaded successfully"));
+    }
+
     @PatchMapping("/{id}/validate")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Publication>> validatePublication(@PathVariable Long id) {
