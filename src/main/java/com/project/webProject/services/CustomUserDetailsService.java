@@ -17,10 +17,17 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
-        User user = userRepository
-                .findByUsernameOrEmail(usernameOrEmail, usernameOrEmail)
-                .orElseThrow(() ->
-                        new UsernameNotFoundException("User not found: " + usernameOrEmail));
+        var byUsername = userRepository.findByUsername(usernameOrEmail);
+        var byEmail = userRepository.findByEmail(usernameOrEmail);
+
+        if (byUsername.isPresent() && byEmail.isPresent()
+            && !byUsername.get().getId().equals(byEmail.get().getId())) {
+            throw new UsernameNotFoundException("Ambiguous login identifier");
+        }
+
+        User user = byUsername
+            .or(() -> byEmail)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found: " + usernameOrEmail));
         return UserPrincipal.create(user);
     }
 

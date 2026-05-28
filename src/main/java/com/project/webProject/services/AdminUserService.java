@@ -9,6 +9,7 @@ import com.project.webProject.repositories.RoleRepository;
 import com.project.webProject.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,12 @@ public class AdminUserService {
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new RuntimeException("Un utilisateur avec ce nom d'utilisateur existe déjà");
         }
+        if (userRepository.existsByEmail(dto.getUsername())) {
+            throw new RuntimeException("Le nom d'utilisateur est déjà utilisé comme email");
+        }
+        if (userRepository.existsByUsername(dto.getEmail())) {
+            throw new RuntimeException("L'email est déjà utilisé comme nom d'utilisateur");
+        }
 
         // Récupérer le rôle
         RoleName roleName = dto.getRoleName() != null ? dto.getRoleName() : RoleName.ROLE_USER;
@@ -61,7 +68,7 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public List<User> getAllUsers() {
         log.info("Récupération de tous les utilisateurs");
-        return userRepository.findAll();
+        return userRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
     // Récupérer un utilisateur par ID
@@ -114,7 +121,14 @@ public class AdminUserService {
     @Transactional(readOnly = true)
     public List<User> getUsersByRole(RoleName roleName) {
         log.info("Récupération des utilisateurs avec le rôle: {}", roleName);
-        return userRepository.findByRoleName(roleName);
+        List<User> users = userRepository.findByRoleName(roleName);
+        users.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return users;
     }
     // Mettre à jour partiellement un utilisateur (champs optionnels)
     public User updateUser(Long userId, com.project.webProject.dtos.request.UserUpdateRequest dto) {
@@ -129,9 +143,21 @@ public class AdminUserService {
             user.setLastName(dto.getLastName());
         }
         if (dto.getEmail() != null) {
+            if (userRepository.existsByEmailAndIdNot(dto.getEmail(), userId)) {
+                throw new RuntimeException("Un utilisateur avec cet email existe déjà");
+            }
+            if (userRepository.existsByUsernameAndIdNot(dto.getEmail(), userId)) {
+                throw new RuntimeException("L'email est déjà utilisé comme nom d'utilisateur");
+            }
             user.setEmail(dto.getEmail());
         }
         if (dto.getUsername() != null) {
+            if (userRepository.existsByUsernameAndIdNot(dto.getUsername(), userId)) {
+                throw new RuntimeException("Un utilisateur avec ce nom d'utilisateur existe déjà");
+            }
+            if (userRepository.existsByEmailAndIdNot(dto.getUsername(), userId)) {
+                throw new RuntimeException("Le nom d'utilisateur est déjà utilisé comme email");
+            }
             user.setUsername(dto.getUsername());
         }
         if (dto.getPassword() != null && !dto.getPassword().isEmpty()) {

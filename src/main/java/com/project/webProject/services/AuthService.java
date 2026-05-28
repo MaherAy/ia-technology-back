@@ -42,9 +42,19 @@ public class AuthService {
             throw new RuntimeException("Username '" + request.getUsername() + "' is already taken");
         }
 
+        // Block cross-field collisions (username == existing email)
+        if (userRepository.existsByEmail(request.getUsername())) {
+            throw new RuntimeException("Username '" + request.getUsername() + "' conflicts with an existing email");
+        }
+
         // Check if email already exists
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("Email '" + request.getEmail() + "' is already in use");
+        }
+
+        // Block cross-field collisions (email == existing username)
+        if (userRepository.existsByUsername(request.getEmail())) {
+            throw new RuntimeException("Email '" + request.getEmail() + "' conflicts with an existing username");
         }
 
         // Get default role
@@ -69,9 +79,7 @@ public class AuthService {
 
     public JwtResponse loginUser(LoginRequest request) {
         // Vérifier d'abord si l'utilisateur existe
-        User user = userRepository
-                .findByUsernameOrEmail(request.getUsernameOrEmail(), request.getUsernameOrEmail())
-                .orElse(null);
+        User user = resolveLoginIdentifier(request.getUsernameOrEmail());
 
         // Si l'utilisateur n'existe pas
         if (user == null) {
@@ -120,5 +128,17 @@ public class AuthService {
                 .role(String.valueOf(user.getRole().getName()))
                 .enabled(user.getEnabled())
                 .build();
+    }
+
+    private User resolveLoginIdentifier(String usernameOrEmail) {
+        var byUsername = userRepository.findByUsername(usernameOrEmail);
+        var byEmail = userRepository.findByEmail(usernameOrEmail);
+
+        if (byUsername.isPresent() && byEmail.isPresent()
+                && !byUsername.get().getId().equals(byEmail.get().getId())) {
+            throw new RuntimeException("Ambiguous login identifier: it matches one username and another user's email");
+        }
+
+        return byUsername.or(() -> byEmail).orElse(null);
     }
 }

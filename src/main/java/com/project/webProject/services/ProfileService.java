@@ -99,7 +99,7 @@ public class ProfileService {
                 .getAuthentication().getPrincipal();
 
         String username = userDetails.getUsername();
-        return userRepository.findByUsernameOrEmail(username, username)
+        return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 

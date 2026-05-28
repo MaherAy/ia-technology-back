@@ -7,6 +7,7 @@ import com.project.webProject.repositories.AnnouncementRepository;
 import com.project.webProject.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +36,7 @@ public class AnnouncementService {
     }
 
     public List<Announcement> getAll() {
-        return announcementRepository.findAll();
+        return announcementRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
     public List<Announcement> getLatest() {
