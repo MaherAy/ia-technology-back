@@ -1,4 +1,4 @@
-package com.project.webProject.controllers;
+package com.project.webProject.controllers.secured;
 
 import com.project.webProject.services.RecommendationService;
 import org.springframework.web.bind.annotation.GetMapping;

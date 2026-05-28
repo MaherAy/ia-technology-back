@@ -1,11 +1,9 @@
-package com.project.webProject.controllers;
+package com.project.webProject.controllers.secured;
 
 import com.project.webProject.dtos.request.InteractionRequest;
 import com.project.webProject.services.InteractionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/interactions")
