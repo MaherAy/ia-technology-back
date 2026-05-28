@@ -36,7 +36,7 @@ public class AnnouncementService {
     }
 
     public List<Announcement> getAll() {
-        return announcementRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
+        return announcementRepository.findByPinnedTrueOrderByCreatedAtDesc();
     }
 
     public List<Announcement> getLatest() {
