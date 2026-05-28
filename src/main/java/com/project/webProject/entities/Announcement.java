@@ -1,5 +1,6 @@
 package com.project.webProject.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -40,5 +41,6 @@ public class Announcement {
     // ManyToOne vers User (le modérateur auteur)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)
+    @JsonIgnoreProperties({"researcher", "interactions"})     // User simplifié
     private User createdBy;
 }

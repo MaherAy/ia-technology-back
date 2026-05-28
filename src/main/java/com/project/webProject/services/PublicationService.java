@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PublicationService {
@@ -31,6 +32,7 @@ public class PublicationService {
 
     @Autowired
     private ResearcherRepository researcherRepository;
+
 
     // CREATE
     public Publication create(PublicationRequest dto) {
@@ -86,7 +88,7 @@ public class PublicationService {
             if (b.getCreatedAt() == null) return -1;
             return b.getCreatedAt().compareTo(a.getCreatedAt());
         });
-        return publications;
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by researcher
@@ -98,7 +100,7 @@ public class PublicationService {
             if (b.getCreatedAt() == null) return -1;
             return b.getCreatedAt().compareTo(a.getCreatedAt());
         });
-        return publications;
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by domain
@@ -110,7 +112,7 @@ public class PublicationService {
             if (b.getCreatedAt() == null) return -1;
             return b.getCreatedAt().compareTo(a.getCreatedAt());
         });
-        return publications;
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by DOI
@@ -127,7 +129,7 @@ public class PublicationService {
             if (b.getCreatedAt() == null) return -1;
             return b.getCreatedAt().compareTo(a.getCreatedAt());
         });
-        return publications;
+        return sortByDateDesc(publications);
     }
 
     // UPDATE - Update publication
@@ -243,5 +245,16 @@ public class PublicationService {
 
         publication.setStatus(PublicationStatus.ARCHIVED);
         return publicationRepository.save(publication);
+    }
+    private List<Publication> sortByDateDesc(List<Publication> publications) {
+        return publications.stream()
+                .sorted((a, b) -> {
+                    if (a.getCreatedAt() == null && b.getCreatedAt() == null)
+                        return Long.compare(b.getId(), a.getId());
+                    if (a.getCreatedAt() == null) return 1;
+                    if (b.getCreatedAt() == null) return -1;
+                    return b.getCreatedAt().compareTo(a.getCreatedAt());
+                })
+                .collect(Collectors.toList());
     }
 }

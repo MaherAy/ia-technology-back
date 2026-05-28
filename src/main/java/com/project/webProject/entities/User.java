@@ -1,5 +1,6 @@
 package com.project.webProject.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
@@ -54,16 +55,16 @@ public class User {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    // ManyToOne avec Role
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "role_id")
-    @JsonIgnoreProperties("users")
+    @JsonIgnoreProperties({"users"})          // casse Role → users → Role
     private Role role;
 
-    // OneToOne optionnel vers Researcher
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"user"})           // casse Researcher → user → researcher
     private Researcher researcher;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @JsonIgnore                               // interactions pas utiles depuis User
     private List<Interaction> interactions;
 }
