@@ -43,7 +43,7 @@ public class ProfileSecuredController {
     @PutMapping("/update-password")
     @Operation(summary = "Update password")
     public ResponseEntity<ApiResponse<String>> updatePassword(
-            @Valid ChangePasswordRequest request) {
+            @Valid @RequestBody ChangePasswordRequest request) {
         String result = profileService.changePassword(request);
         return ResponseEntity.ok(ApiResponse.success(result, "Password updated successfully"));
     }
