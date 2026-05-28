@@ -1,5 +1,6 @@
 package com.project.webProject.controllers;
 
+import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.dtos.response.SectionDTO;
 import com.project.webProject.services.SectionService;
 import lombok.RequiredArgsConstructor;
@@ -16,17 +17,12 @@ public class SectionController {
 
     private final SectionService sectionService;
 
-    // Endpoint public → appelé par le front pour la home
-    @GetMapping("/displayed")
-    public ResponseEntity<List<SectionDTO>> getDisplayedSections() {
-        return ResponseEntity.ok(sectionService.getDisplayedSections());
-    }
+    // SectionPublicController
 
-    // Endpoint modérateur → liste complète pour le panel
     @GetMapping
-    // @PreAuthorize("hasRole('MODERATEUR')") // décommenter quand auth prête
-    public ResponseEntity<List<SectionDTO>> getAllSections() {
-        return ResponseEntity.ok(sectionService.getAllSections());
+    public ResponseEntity<ApiResponse<List<SectionDTO>>> getDisplayedSections() {
+        List<SectionDTO> sections = sectionService.getDisplayedSections();
+        return ResponseEntity.ok(ApiResponse.success(sections, "Displayed sections retrieved successfully"));
     }
 
 }

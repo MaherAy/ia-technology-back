@@ -12,5 +12,6 @@ import java.util.Optional;
 public interface SectionRepository extends JpaRepository<Section, Long> {
     List<Section> findByDisplayedTrueOrderByOrdreAsc();
     Optional<Section> findByLibelle(SectionType libelle); // à ajouter
-
+    boolean existsByLibelle(SectionType libelle);
+    boolean existsByOrdre(Integer ordre);
 }

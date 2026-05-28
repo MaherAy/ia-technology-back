@@ -1,5 +1,6 @@
 package com.project.webProject.controllers.secured;
 
+import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.dtos.response.SectionDTO;
 import com.project.webProject.services.SectionService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -19,23 +20,39 @@ import java.util.List;
 public class SectionSecuredController {
     private final SectionService sectionService;
 
-    // Endpoint modérateur → mise à jour
+    // SectionSecuredController
+
     @PutMapping
-    public ResponseEntity<List<SectionDTO>> updateSections(@RequestBody List<SectionDTO> dtos) {
-        return ResponseEntity.ok(sectionService.updateSections(dtos));
-    }
-    // Créer une section
-    @PostMapping
-    public ResponseEntity<SectionDTO> createSection(@RequestBody SectionDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(sectionService.createSection(dto));
+    public ResponseEntity<ApiResponse<List<SectionDTO>>> updateSections(@RequestBody List<SectionDTO> dtos) {
+        List<SectionDTO> updated = sectionService.updateSections(dtos);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Sections updated successfully"));
     }
 
-    // Modifier une section par ID
+    @PostMapping
+    public ResponseEntity<ApiResponse<SectionDTO>> createSection(@RequestBody SectionDTO dto) {
+        SectionDTO created = sectionService.createSection(dto);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success(created, "Section created successfully"));
+    }
+
     @PutMapping("/{id}")
-    public ResponseEntity<SectionDTO> updateSection(
+    public ResponseEntity<ApiResponse<SectionDTO>> updateSection(
             @PathVariable Long id,
             @RequestBody SectionDTO dto) {
-        return ResponseEntity.ok(sectionService.updateSection(id, dto));
+        SectionDTO updated = sectionService.updateSection(id, dto);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Section updated successfully"));
     }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<SectionDTO>>> getAllSections() {
+        List<SectionDTO> sections = sectionService.getAllSections();
+        return ResponseEntity.ok(ApiResponse.success(sections, "Sections retrieved successfully"));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteSection(@PathVariable Long id) {
+        sectionService.deleteSection(id);
+        return ResponseEntity.ok(ApiResponse.success(null, "Section deleted successfully"));
+    }
+
 }

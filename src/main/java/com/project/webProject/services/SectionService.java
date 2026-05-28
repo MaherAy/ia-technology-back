@@ -48,11 +48,12 @@ public class SectionService {
     }
     // Créer une nouvelle section
     public SectionDTO createSection(SectionDTO dto) {
-        // Vérifier qu'une section avec ce libelle n'existe pas déjà
-        sectionRepository.findByLibelle(dto.getLibelle())
-                .ifPresent(s -> {
-                    throw new RuntimeException("Une section avec ce libelle existe déjà : " + dto.getLibelle());
-                });
+        if (sectionRepository.existsByLibelle(dto.getLibelle())) {
+            throw new RuntimeException("Une section avec ce libelle existe déjà : " + dto.getLibelle());
+        }
+        if (sectionRepository.existsByOrdre(dto.getOrdre())) {
+            throw new RuntimeException("Une section avec cet ordre existe déjà : " + dto.getOrdre());
+        }
 
         Section section = new Section();
         section.setLibelle(dto.getLibelle());
@@ -67,19 +68,28 @@ public class SectionService {
         Section section = sectionRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Section introuvable avec l'id : " + id));
 
-        // Si le libelle change, vérifier qu'il n'est pas déjà pris
         if (!section.getLibelle().equals(dto.getLibelle())) {
-            sectionRepository.findByLibelle(dto.getLibelle())
-                    .ifPresent(s -> {
-                        throw new RuntimeException("Ce libelle est déjà utilisé : " + dto.getLibelle());
-                    });
+            if (sectionRepository.existsByLibelle(dto.getLibelle())) {
+                throw new RuntimeException("Ce libelle est déjà utilisé : " + dto.getLibelle());
+            }
             section.setLibelle(dto.getLibelle());
         }
 
+        if (!(section.getOrdre() == dto.getOrdre())) {
+            if (sectionRepository.existsByOrdre(dto.getOrdre())) {
+                throw new RuntimeException("Cet ordre est déjà utilisé : " + dto.getOrdre());
+            }
+            section.setOrdre(dto.getOrdre());
+        }
+
         section.setDisplayed(dto.isDisplayed());
-        section.setOrdre(dto.getOrdre());
 
         return toDTO(sectionRepository.save(section));
+    }
+    public void deleteSection(Long id) {
+        Section section = sectionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Section introuvable avec l'id : " + id));
+        sectionRepository.delete(section);
     }
     private SectionDTO toDTO(Section s) {
         SectionDTO dto = new SectionDTO();
