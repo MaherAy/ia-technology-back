@@ -8,6 +8,8 @@ import com.project.webProject.repositories.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.*;
+
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -65,5 +67,8 @@ public class InteractionService {
         } catch (Exception e) {
             System.out.println("⚠️ AI service down: " + e.getMessage());
         }
+    }
+    public List<Interaction>  getAllInteractions(){
+        return this.interactionRepository.findAll();
     }
 }
