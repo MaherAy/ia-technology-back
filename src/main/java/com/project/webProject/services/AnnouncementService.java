@@ -36,7 +36,7 @@ public class AnnouncementService {
     }
 
     public List<Announcement> getAll() {
-        return announcementRepository.findByPinnedTrueOrderByCreatedAtDesc();
+        return announcementRepository.findAll();
     }
 
     public List<Announcement> getLatest() {
@@ -46,6 +46,7 @@ public class AnnouncementService {
     public List<Announcement> getPinned() {
         return announcementRepository.findByPinnedTrueOrderByCreatedAtDesc();
     }
+
 
     public Announcement getById(Long id) {
         return announcementRepository.findById(id)

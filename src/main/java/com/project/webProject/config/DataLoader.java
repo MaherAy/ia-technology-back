@@ -35,47 +35,20 @@ public class DataLoader implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count()>0){return;}
-        log.info("DataLoader : nettoyage des données existantes...");
+        log.info("DataLoader : nettoyage complet via TRUNCATE CASCADE...");
 
-        // ── Suppression dans l'ordre des dépendances FK ───────────────────────
+        // Single TRUNCATE with CASCADE handles all FK dependencies atomically.
+        // RESTART IDENTITY resets all sequences to 1.
         try {
-            entityManager.createNativeQuery("DELETE FROM interactions").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM announcements").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM publication_researchers").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM publications").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM researcher_domains").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM researchers").executeUpdate();
-            entityManager.createNativeQuery("UPDATE users SET role_id = NULL").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM users").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM domains").executeUpdate();
-            entityManager.createNativeQuery("DELETE FROM roles").executeUpdate();
+            entityManager.createNativeQuery(
+                "TRUNCATE TABLE interactions, announcements, publication_researchers, " +
+                "publications, researcher_domains, researchers, users, domains, roles " +
+                "RESTART IDENTITY CASCADE"
+            ).executeUpdate();
+            log.info("DataLoader : TRUNCATE OK");
         } catch (Exception e) {
-            log.warn("Error during cleanup (this is normal on first run): {}", e.getMessage());
+            log.warn("TRUNCATE failed (first run or non-PG DB): {}", e.getMessage());
         }
-
-        // ── Reset des séquences PostgreSQL (IDs repartent à 1) ────────────────
-        try {
-            entityManager.createNativeQuery("ALTER SEQUENCE roles_id_seq RESTART WITH 1").executeUpdate();
-            entityManager.createNativeQuery("ALTER SEQUENCE users_id_seq RESTART WITH 1").executeUpdate();
-            entityManager.createNativeQuery("ALTER SEQUENCE researchers_id_seq RESTART WITH 1").executeUpdate();
-            entityManager.createNativeQuery("ALTER SEQUENCE domains_id_seq RESTART WITH 1").executeUpdate();
-            entityManager.createNativeQuery("ALTER SEQUENCE publications_id_seq RESTART WITH 1").executeUpdate();
-            entityManager.createNativeQuery("ALTER SEQUENCE announcements_id_seq RESTART WITH 1").executeUpdate();
-        } catch (Exception e) {
-            log.warn("Could not reset sequences: {}", e.getMessage());
-        }
-
-        // REMOVE THESE LINES - They're causing the error!
-        // The researchers table doesn't have first_name and last_name columns
-        // try {
-        //     entityManager.createNativeQuery(
-        //         "ALTER TABLE researchers ALTER COLUMN first_name DROP NOT NULL").executeUpdate();
-        // } catch (Exception ignored) {}
-        // try {
-        //     entityManager.createNativeQuery(
-        //         "ALTER TABLE researchers ALTER COLUMN last_name DROP NOT NULL").executeUpdate();
-        // } catch (Exception ignored) {}
 
         entityManager.flush();
         entityManager.clear();
@@ -290,25 +263,51 @@ public class DataLoader implements CommandLineRunner {
                 .build());
 
         // ── 6. ANNOUNCEMENTS ──────────────────────────────────────────────────
+
+        // --- Epinglees (carousel) ---
         announcementRepository.save(Announcement.builder()
                 .title("Bienvenue sur la plateforme IA-Technology !")
-                .content("Nous sommes ravis de lancer officiellement le portail de gestion de la recherche. " +
-                        "Consultez les publications, domaines et profils des chercheurs.")
+                .content("Nous sommes ravis de lancer officiellement le portail de gestion de la recherche du laboratoire LIMTIC. " +
+                        "Consultez les publications, explorez les domaines et decouvrez les profils de nos chercheurs. " +
+                        "La plateforme est disponible 24h/24 et evolue en continu.")
                 .pinned(true)
                 .createdBy(moderator)
                 .build());
 
         announcementRepository.save(Announcement.builder()
                 .title("Appel a contributions - Conference IA-Tech 2025")
-                .content("Soumission des articles ouverte jusqu'au 30 juin 2025. " +
-                        "Themes : LLM, cybersecurite, IoT et edge computing.")
+                .content("La soumission des articles est ouverte jusqu'au 30 juin 2025. " +
+                        "Themes prioritaires : grands modeles de langage (LLM), cybersecurite, IoT et edge computing. " +
+                        "Format : articles longs (12 pages max) et posters. Notification d'acceptation : 15 aout 2025. " +
+                        "Soumettez vos travaux via le portail EasyChair.")
                 .pinned(true)
                 .createdBy(moderator)
                 .build());
 
         announcementRepository.save(Announcement.builder()
+                .title("Prix de these 2025 - Candidatures ouvertes")
+                .content("Le laboratoire LIMTIC lance son Prix de these annuel. " +
+                        "Les doctorants ayant soutenu entre janvier 2024 et avril 2025 sont eligibles. " +
+                        "Dossier a soumettre avant le 15 mai 2025 a direction@limtic.tn. " +
+                        "Prix dote de 2 000 DT et d'une invitation a la conference annuelle.")
+                .pinned(true)
+                .createdBy(moderator)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Partenariat strategique avec l'Universite Paris-Saclay")
+                .content("Le LIMTIC signe un accord de cooperation scientifique avec le laboratoire LRI de l'Universite Paris-Saclay. " +
+                        "Ce partenariat ouvre des opportunites de cotutelles de these, d'echanges de chercheurs et de projets ANR communs. " +
+                        "Premiere reunion de coordination prevue en septembre 2025.")
+                .pinned(true)
+                .createdBy(moderator)
+                .build());
+
+        // --- Non epinglees (liste) ---
+        announcementRepository.save(Announcement.builder()
                 .title("Mise a jour plateforme - version 2.0")
-                .content("Nouvelles fonctionnalites : recherche avancee, export BibTeX et tableau de bord analytique.")
+                .content("Nouvelles fonctionnalites disponibles : recherche avancee multicritere, export BibTeX des publications, " +
+                        "tableau de bord analytique pour les chercheurs et systeme de recommandation base sur l'IA.")
                 .pinned(false)
                 .createdBy(admin)
                 .build());
@@ -316,7 +315,51 @@ public class DataLoader implements CommandLineRunner {
         announcementRepository.save(Announcement.builder()
                 .title("Maintenance programmee - 20 avril 2025")
                 .content("Maintenance technique le 20 avril 2025 de 02h a 06h (UTC+1). " +
-                        "La plateforme sera temporairement indisponible.")
+                        "La plateforme sera temporairement indisponible. Merci de planifier vos soumissions en consequence.")
+                .pinned(false)
+                .createdBy(admin)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Seminaire mensuel - Mai 2025 : Securite des LLM")
+                .content("Le prochain seminaire interne aura lieu le jeudi 22 mai 2025 a 14h00, salle de conferences B204. " +
+                        "Intervenant : Dr. Leila Mansouri sur le theme 'Attaques adversariales contre les grands modeles de langage'. " +
+                        "Acces libre pour tous les membres du laboratoire et etudiants inscrits.")
+                .pinned(false)
+                .createdBy(moderator)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Nouveau cluster GPU disponible pour la recherche")
+                .content("Le laboratoire dispose desormais d'un cluster de 8 GPU NVIDIA A100 80 Go. " +
+                        "Les chercheurs permanents et doctorants peuvent en faire la demande d'acces via le portail interne. " +
+                        "Priorite accordee aux projets en cours d'evaluation pour publication. Quota : 48h/semaine par equipe.")
+                .pinned(false)
+                .createdBy(admin)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Resultats appel a projets internes 2025")
+                .content("Cinq projets ont ete selectionnes lors de l'appel a projets internes 2025. " +
+                        "Felicitations aux equipes retenues ! Les fiches de financement seront envoyees par email avant le 1er juin. " +
+                        "Un projet supplementaire est sur liste d'attente en cas de desistement.")
+                .pinned(false)
+                .createdBy(moderator)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Journee portes ouvertes - 14 juin 2025")
+                .content("Le LIMTIC ouvre ses portes aux etudiants de master et aux entreprises partenaires le 14 juin 2025. " +
+                        "Au programme : demonstrations, presentations de projets doctoraux et tables rondes sur les debouches. " +
+                        "Inscription obligatoire avant le 5 juin sur le site du laboratoire.")
+                .pinned(false)
+                .createdBy(moderator)
+                .build());
+
+        announcementRepository.save(Announcement.builder()
+                .title("Publication du rapport d'activite 2024")
+                .content("Le rapport annuel d'activite 2024 est disponible en telechargement sur le portail. " +
+                        "Il recense les 47 publications, 3 brevets deposes, 12 soutenances de these et les collaborations internationales de l'annee.")
                 .pinned(false)
                 .createdBy(admin)
                 .build());
