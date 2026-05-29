@@ -12,12 +12,13 @@ import java.util.Map;
 public class RecommendationService {
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String AI_URL = "http://localhost:8000";
+    // private final String AI_URL = "http://localhost:8000";
+    private final String AI_URL = "http://localhost:8001";
 
     public Object getRecommendations(Long userId) {
         try {
             return restTemplate.getForObject(
-                    AI_URL + "/recommend/" + userId + "?top_n=10",
+                    AI_URL + "/recommend/" + userId + "?top_n=2",
                     Object.class
             );
         } catch (Exception e) {
