@@ -19,7 +19,9 @@ public class InteractionService {
     private final PublicationRepository publicationRepository;
 
     private final RestTemplate restTemplate = new RestTemplate();
-    private final String AI_SERVICE_URL = "http://localhost:8000";
+    //private final String AI_SERVICE_URL = "http://localhost:8000";
+    private final String AI_SERVICE_URL = "http://localhost:8001";
+
 
     public InteractionService(
             InteractionRepository interactionRepository,
