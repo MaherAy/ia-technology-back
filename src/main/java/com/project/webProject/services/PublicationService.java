@@ -84,14 +84,15 @@ public class PublicationService {
 
     public void modifyDisplayPublications(List<Long> publicationIds) {
 
-        List<Publication> publications =
-                publicationRepository.findAllById(publicationIds);
+        List<Publication> allPublications = publicationRepository.findAll();
 
-        publications.forEach(publication ->
-                publication.setDisplayed(true)
+        allPublications.forEach(publication ->
+                publication.setDisplayed(
+                        publicationIds.contains(publication.getId())
+                )
         );
 
-        publicationRepository.saveAll(publications);
+        publicationRepository.saveAll(allPublications);
     }
     // READ - Find by id (CORRIGÉE - retourne Publication directement)
     public Publication findById(Long id) {

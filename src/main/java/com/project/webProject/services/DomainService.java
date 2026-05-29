@@ -59,14 +59,15 @@ public class DomainService {
 
     public void modifyDisplayDomains(List<Long> domainIds) {
 
-        List<Domain> domains =
-                domainRepository.findAllById(domainIds);
+        List<Domain> allDomains = domainRepository.findAll();
 
-        domains.forEach(publication ->
-                publication.setDisplayed(true)
+        allDomains.forEach(domain ->
+                domain.setDisplayed(
+                        domainIds.contains(domain.getId())
+                )
         );
 
-        domainRepository.saveAll(domains);
+        domainRepository.saveAll(allDomains);
     }
     // CRUD - Update
     public Domain updateDomain(Long id, DomainRequest dto) {

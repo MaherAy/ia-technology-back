@@ -54,17 +54,17 @@ public class AnnouncementService {
                 Sort.by(Sort.Direction.DESC, "createdAt", "id")
         );
     }
-
     public void modifyDisplayAnnoucements(List<Long> annoucementIds) {
 
-        List<Announcement> announcements =
-                announcementRepository.findAllById(annoucementIds);
+        List<Announcement> allAnnouncements = announcementRepository.findAll();
 
-        announcements.forEach(publication ->
-                publication.setDisplayed(true)
+        allAnnouncements.forEach(announcement ->
+                announcement.setDisplayed(
+                        annoucementIds.contains(announcement.getId())
+                )
         );
 
-        announcementRepository.saveAll(announcements);
+        announcementRepository.saveAll(allAnnouncements);
     }
 
     public Announcement getById(Long id) {

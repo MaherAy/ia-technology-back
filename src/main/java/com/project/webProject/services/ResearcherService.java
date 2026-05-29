@@ -87,14 +87,15 @@ public class ResearcherService {
 
     public void modifyDisplayResearchers(List<Long> researchersIds) {
 
-        List<Researcher> researchers =
-                researcherRepository.findAllById(researchersIds);
+        List<Researcher> allResearchers = researcherRepository.findAll();
 
-        researchers.forEach(publication ->
-                publication.setDisplayed(true)
+        allResearchers.forEach(researcher ->
+                researcher.setDisplayed(
+                        researchersIds.contains(researcher.getId())
+                )
         );
 
-        researcherRepository.saveAll(researchers);
+        researcherRepository.saveAll(allResearchers);
     }
     // CRUD - Read (All)
     @Transactional(readOnly = true)
