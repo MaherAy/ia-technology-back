@@ -28,12 +28,11 @@ public class Domain {
 
     // Dans la classe Domain
     @ManyToMany(mappedBy = "domains")
-    @JsonIgnoreProperties({"domains"})
+    @JsonIgnoreProperties({"domains", "publications", "user"})   // Researcher sans retour
     private Set<Researcher> researchers = new HashSet<>();
 
-    // OneToMany vers Publication
     @OneToMany(mappedBy = "domain", fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"domain", "researchers"})
+    @JsonIgnoreProperties({"domain", "researchers", "interactions"})  // Publication sans retour
     @Builder.Default
     private Set<Publication> publications = new HashSet<>();
 }

@@ -15,6 +15,7 @@ import com.project.webProject.repositories.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,7 +86,7 @@ public class ResearcherService {
     @Transactional(readOnly = true)
     public List<Researcher> getAllResearchers() {
         log.info("Récupération de tous les chercheurs");
-        return researcherRepository.findAll();
+        return researcherRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
     // CRUD - Read (By ID)
@@ -148,14 +149,28 @@ public class ResearcherService {
     @Transactional(readOnly = true)
     public List<Researcher> searchResearchers(String keyword) {
         log.info("Recherche de chercheurs avec mot-clé: {}", keyword);
-        return researcherRepository.search(keyword);
+        List<Researcher> researchers = researcherRepository.search(keyword);
+        researchers.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return researchers;
     }
 
     // Find by domain
     @Transactional(readOnly = true)
     public List<Researcher> getResearchersByDomain(String name) {
         log.info("Récupération des chercheurs du domaine: {}", name);
-        return researcherRepository.findByDomain(name);
+        List<Researcher> researchers = researcherRepository.findByDomain(name);
+        researchers.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return researchers;
     }
 
 

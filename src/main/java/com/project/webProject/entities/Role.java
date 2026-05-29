@@ -1,5 +1,6 @@
 package com.project.webProject.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.project.webProject.enums.RoleName;
 import jakarta.persistence.*;
 import lombok.*;
@@ -25,7 +26,7 @@ public class Role {
     private RoleName name;
 
 
-    // Dans la classe Role
     @OneToMany(mappedBy = "role")
+    @JsonIgnore                               // Role n'a pas besoin d'exposer ses users
     private Set<User> users = new HashSet<>();
 }

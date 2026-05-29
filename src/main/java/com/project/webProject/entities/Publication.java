@@ -67,10 +67,11 @@ public class Publication {
     // ManyToOne vers Domain
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "domain_id")
-    @JsonIgnoreProperties({"researchers", "publications"})
+    @JsonIgnoreProperties({"researchers", "publications"})    // Domain sans publications
     private Domain domain;
 
     @OneToMany(mappedBy = "publication", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties({"publication"})                    // casse Interaction → publication
     private List<Interaction> interactions;
 
     // ManyToMany vers Researcher (côté propriétaire)
@@ -80,7 +81,7 @@ public class Publication {
             joinColumns        = @JoinColumn(name = "publication_id"),
             inverseJoinColumns = @JoinColumn(name = "researcher_id")
     )
-    @JsonIgnoreProperties({"domain", "publications", "user"})
+    @JsonIgnoreProperties({"publications", "user", "domains"})  // Researcher minimal
     @Builder.Default
     private Set<Researcher> researchers = new HashSet<>();
 }

@@ -1,10 +1,7 @@
 package com.project.webProject.controllers.secured;
 
 import com.project.webProject.dtos.response.DashboardResponseDTO;
-import com.project.webProject.dtos.response.DashboardStatsDTO;
-import com.project.webProject.dtos.response.RecentActivityDTO;
-import com.project.webProject.dtos.response.TopResearcherDTO;
-import com.project.webProject.services.DashboardService;
+import com.project.webProject.services.StatsService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,8 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
@@ -23,7 +18,7 @@ import java.util.List;
 @PreAuthorize("hasAnyRole('ADMIN', 'MODERATOR','USER')")
 public class DashboardController {
 
-    private final DashboardService dashboardService;
+    private final StatsService statsService;
 
     /**
      * GET /api/admin/dashboard
@@ -42,7 +37,7 @@ public class DashboardController {
             @RequestParam(defaultValue = "3")  int topN,
             @RequestParam(defaultValue = "5") int activityLimit) {
 
-        return ResponseEntity.ok(dashboardService.getDashboard(topN, activityLimit));
+        return ResponseEntity.ok(statsService.getDashboard(topN, activityLimit));
     }
 
 }

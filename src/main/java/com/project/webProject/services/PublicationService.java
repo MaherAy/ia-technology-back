@@ -12,6 +12,7 @@ import com.project.webProject.repositories.ResearcherRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PublicationService {
@@ -71,7 +73,7 @@ public class PublicationService {
 
     // READ - Find all
     public List<Publication> findAll() {
-        return publicationRepository.findAll();
+        return publicationRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
     // READ - Find by id (CORRIGÉE - retourne Publication directement)
@@ -82,17 +84,38 @@ public class PublicationService {
 
     // READ - Find by status
     public List<Publication> getPublicationsByStatus(PublicationStatus status) {
-        return publicationRepository.findByStatus(status);
+        List<Publication> publications = publicationRepository.findByStatus(status);
+        publications.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by researcher
     public List<Publication> getPublicationsByResearcher(Long researcherId) {
-        return publicationRepository.findByResearchersId(researcherId);
+        List<Publication> publications = publicationRepository.findByResearchersId(researcherId);
+        publications.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by domain
     public List<Publication> getPublicationsByDomain(Long domainId) {
-        return publicationRepository.findByDomainId(domainId);
+        List<Publication> publications = publicationRepository.findByDomainId(domainId);
+        publications.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return sortByDateDesc(publications);
     }
 
     // READ - Find by DOI
@@ -102,7 +125,14 @@ public class PublicationService {
 
     // READ - Search by title
     public List<Publication> searchPublicationsByTitle(String title) {
-        return publicationRepository.findByTitleContainingIgnoreCase(title);
+        List<Publication> publications = publicationRepository.findByTitleContainingIgnoreCase(title);
+        publications.sort((a, b) -> {
+            if (a.getCreatedAt() == null && b.getCreatedAt() == null) return Long.compare(b.getId(), a.getId());
+            if (a.getCreatedAt() == null) return 1;
+            if (b.getCreatedAt() == null) return -1;
+            return b.getCreatedAt().compareTo(a.getCreatedAt());
+        });
+        return sortByDateDesc(publications);
     }
 
     // UPDATE - Update publication
@@ -168,24 +198,27 @@ public class PublicationService {
                 .orElseThrow(() -> new EntityNotFoundException("Publication not found with id: " + id));
 
         // Vérifier que c'est bien une image
-        if (!Objects.requireNonNull(file.getOriginalFilename()).endsWith(".jpg") ||
-                !Objects.requireNonNull(file.getOriginalFilename()).endsWith(".png") ||
-                !Objects.requireNonNull(file.getOriginalFilename()).endsWith(".jpeg")) {
+        String originalFilename = Objects.requireNonNull(file.getOriginalFilename());
+        String lowerFilename = originalFilename.toLowerCase(Locale.ROOT);
+
+        if (!lowerFilename.endsWith(".jpg") &&
+                !lowerFilename.endsWith(".png") &&
+                !lowerFilename.endsWith(".jpeg")) {
             throw new RuntimeException("Le fichier doit être une image de type .jpg / .png / .jpeg");
         }
 
         try {
-            String uploadDir = System.getProperty("user.dir") + "/uploads/publications/images";
+            String uploadDir = System.getProperty("user.dir") + "/uploads/publications/images/";
             Files.createDirectories(Paths.get(uploadDir));
 
-            String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
+            String filename = UUID.randomUUID() + "_" + originalFilename;
             Files.write(Paths.get(uploadDir + filename), file.getBytes());
 
-            publication.setPdfUrl("/uploads/publications/images" + filename);
+            publication.setImageUrl("/uploads/publications/images/" + filename);
             return publicationRepository.save(publication);
 
         } catch (IOException e) {
-            throw new RuntimeException("Échec de l'upload du PDF", e);
+            throw new RuntimeException("Échec de l'upload de l'image", e);
         }
     }
 
@@ -218,6 +251,18 @@ public class PublicationService {
 
         publication.setStatus(PublicationStatus.ARCHIVED);
         return publicationRepository.save(publication);
+    }
+
+    private List<Publication> sortByDateDesc(List<Publication> publications) {
+        return publications.stream()
+                .sorted((a, b) -> {
+                    if (a.getCreatedAt() == null && b.getCreatedAt() == null)
+                        return Long.compare(b.getId(), a.getId());
+                    if (a.getCreatedAt() == null) return 1;
+                    if (b.getCreatedAt() == null) return -1;
+                    return b.getCreatedAt().compareTo(a.getCreatedAt());
+                })
+                .collect(Collectors.toList());
     }
 
     /**

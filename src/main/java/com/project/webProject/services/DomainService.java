@@ -6,6 +6,7 @@ import com.project.webProject.entities.Domain;
 import com.project.webProject.repositories.DomainRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,7 +40,7 @@ public class DomainService {
     @Transactional(readOnly = true)
     public List<Domain> getAllDomains() {
         log.info("Récupération de tous les domaines");
-        return domainRepository.findAll();
+        return domainRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
     }
 
     // CRUD - Read (By ID)
@@ -87,6 +88,8 @@ public class DomainService {
     @Transactional(readOnly = true)
     public List<Domain> searchDomains(String keyword) {
         log.info("Recherche de domaines avec mot-clé: {}", keyword);
-        return domainRepository.searchByName(keyword);
+        List<Domain> domains = domainRepository.searchByName(keyword);
+        domains.sort((a, b) -> Long.compare(b.getId(), a.getId()));
+        return domains;
     }
 }

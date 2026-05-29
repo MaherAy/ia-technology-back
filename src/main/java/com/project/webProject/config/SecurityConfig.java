@@ -68,7 +68,8 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers("/api/interactions/**").permitAll()
                         .requestMatchers("/api/recommendations/**").permitAll()
-                        .requestMatchers("/api/auth/**","/api/publications/**", "/uploads/**").permitAll()
+                        .requestMatchers("/api/auth/**","/api/publications/**", "/uploads/**","/api/domains/**",
+                                "/api/researchers/**","/api/home-page/**","/api/announcements/**","/api/sections/**").permitAll()
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",

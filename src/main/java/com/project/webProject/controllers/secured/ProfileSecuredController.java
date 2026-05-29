@@ -1,5 +1,6 @@
 package com.project.webProject.controllers.secured;
 
+import com.project.webProject.dtos.request.ChangePasswordRequest;
 import com.project.webProject.dtos.request.ProfileUpdateRequest;
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.dtos.response.ProfileResponse;
@@ -38,5 +39,12 @@ public class ProfileSecuredController {
             @Valid @RequestBody ProfileUpdateRequest request) {
         ProfileResponse updatedProfile = profileService.updateProfile(request);
         return ResponseEntity.ok(ApiResponse.success(updatedProfile, "Profile updated successfully"));
+    }
+    @PutMapping("/update-password")
+    @Operation(summary = "Update password")
+    public ResponseEntity<ApiResponse<String>> updatePassword(
+            @Valid @RequestBody ChangePasswordRequest request) {
+        String result = profileService.changePassword(request);
+        return ResponseEntity.ok(ApiResponse.success(result, "Password updated successfully"));
     }
 }

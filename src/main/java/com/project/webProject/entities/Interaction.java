@@ -1,5 +1,6 @@
 package com.project.webProject.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.project.webProject.enums.InteractionType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -22,10 +23,12 @@ public class Interaction {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
+    @JsonIgnoreProperties({"interactions", "researcher"})     // User sans interactions
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "publication_id", nullable = false)
+    @JsonIgnoreProperties({"interactions", "researchers"})    // Publication sans interactions
     private Publication publication;
 
     @Enumerated(EnumType.STRING)

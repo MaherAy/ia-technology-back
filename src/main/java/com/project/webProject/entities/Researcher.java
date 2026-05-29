@@ -48,18 +48,16 @@ public class Researcher {
             joinColumns       = @JoinColumn(name = "researcher_id"),
             inverseJoinColumns = @JoinColumn(name = "domain_id")
     )
-    @JsonIgnoreProperties({"researchers", "publications"})
+    @JsonIgnoreProperties({"researchers", "publications"})   // Domain sans retour
     private Set<Domain> domains = new HashSet<>();
 
-    // OneToOne optionnel vers User (un chercheur peut avoir un compte)
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", unique = true)
-    @JsonIgnoreProperties({"researcher"})
+    @JsonIgnoreProperties({"researcher", "interactions"})    // User sans retour researcher
     private User user;
 
-    // ManyToMany vers Publication (côté inverse)
     @ManyToMany(mappedBy = "researchers")
-    @JsonIgnoreProperties({"domain", "researchers"})
+    @JsonIgnoreProperties({"researchers", "interactions"})   // Publication sans researchers
     @Builder.Default
     private Set<Publication> publications = new HashSet<>();
 }

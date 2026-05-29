@@ -44,4 +44,8 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
     // Compter les annonces épinglées
     long countByPinned(boolean pinned);
     List<Announcement> findByPinnedTrueOrderByCreatedAtDesc();
+    @Query("SELECT a FROM Announcement a ORDER BY a.pinned DESC, a.createdAt DESC")
+
+    @Override
+    long count();
 }
