@@ -60,4 +60,7 @@ public class Researcher {
     @JsonIgnoreProperties({"researchers", "interactions"})   // Publication sans researchers
     @Builder.Default
     private Set<Publication> publications = new HashSet<>();
+
+    private boolean displayed=false;
+
 }

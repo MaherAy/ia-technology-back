@@ -18,7 +18,7 @@ import java.util.List;
 @RequestMapping("/api/admin/researchers")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "Bearer Authentication")
-@PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+@PreAuthorize("hasAnyRole('ADMIN', 'USER','MODERATOR')")
 public class ResearcherSecuredController {
 
     private final ResearcherService researcherService;
@@ -29,6 +29,14 @@ public class ResearcherSecuredController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success(created, "Researcher created successfully"));
+    }
+
+    @PutMapping("/modify-display")
+    public ResponseEntity<ApiResponse<String>> modifyDisplayResearcher(
+            @RequestBody List<Long> researchersIds
+    ) {
+        researcherService.modifyDisplayResearchers(researchersIds);
+        return ResponseEntity.ok(ApiResponse.success("UPDATED SUCCESSFULLY","researchers updated successfully"));
     }
 
     @PutMapping("/{id}")

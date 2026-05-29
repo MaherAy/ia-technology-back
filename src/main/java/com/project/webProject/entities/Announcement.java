@@ -43,4 +43,7 @@ public class Announcement {
     @JoinColumn(name = "created_by", nullable = false)
     @JsonIgnoreProperties({"researcher", "interactions"})     // User simplifié
     private User createdBy;
+
+    private boolean displayed=false;
+
 }

@@ -3,10 +3,7 @@ package com.project.webProject.services;
 
 import com.project.webProject.dtos.request.ResearcherRequest;
 import com.project.webProject.dtos.request.UserRequest;
-import com.project.webProject.entities.Domain;
-import com.project.webProject.entities.Researcher;
-import com.project.webProject.entities.Role;
-import com.project.webProject.entities.User;
+import com.project.webProject.entities.*;
 import com.project.webProject.enums.RoleName;
 import com.project.webProject.repositories.DomainRepository;
 import com.project.webProject.repositories.ResearcherRepository;
@@ -82,6 +79,23 @@ public class ResearcherService {
         return researcherRepository.save(researcher);
     }
 
+    public List<Researcher> displayedResearchers() {
+        return researcherRepository.findByDisplayedTrue(
+                Sort.by(Sort.Direction.DESC, "createdAt", "id")
+        );
+    }
+
+    public void modifyDisplayResearchers(List<Long> researchersIds) {
+
+        List<Researcher> researchers =
+                researcherRepository.findAllById(researchersIds);
+
+        researchers.forEach(publication ->
+                publication.setDisplayed(true)
+        );
+
+        researcherRepository.saveAll(researchers);
+    }
     // CRUD - Read (All)
     @Transactional(readOnly = true)
     public List<Researcher> getAllResearchers() {

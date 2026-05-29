@@ -76,6 +76,23 @@ public class PublicationService {
         return publicationRepository.findAll(Sort.by(Sort.Direction.DESC, "createdAt", "id"));
     }
 
+    public List<Publication> displayedPublication() {
+        return publicationRepository.findByDisplayedTrue(
+                Sort.by(Sort.Direction.DESC, "createdAt", "id")
+        );
+    }
+
+    public void modifyDisplayPublications(List<Long> publicationIds) {
+
+        List<Publication> publications =
+                publicationRepository.findAllById(publicationIds);
+
+        publications.forEach(publication ->
+                publication.setDisplayed(true)
+        );
+
+        publicationRepository.saveAll(publications);
+    }
     // READ - Find by id (CORRIGÉE - retourne Publication directement)
     public Publication findById(Long id) {
         return publicationRepository.findById(id)

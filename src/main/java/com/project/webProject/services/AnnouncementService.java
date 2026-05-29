@@ -2,6 +2,8 @@ package com.project.webProject.services;
 
 import com.project.webProject.dtos.request.AnnouncementRequest;
 import com.project.webProject.entities.Announcement;
+import com.project.webProject.entities.Publication;
+import com.project.webProject.entities.Researcher;
 import com.project.webProject.entities.User;
 import com.project.webProject.repositories.AnnouncementRepository;
 import com.project.webProject.repositories.UserRepository;
@@ -47,6 +49,23 @@ public class AnnouncementService {
         return announcementRepository.findByPinnedTrueOrderByCreatedAtDesc();
     }
 
+    public List<Announcement> displayedAnnoucements() {
+        return announcementRepository.findByDisplayedTrue(
+                Sort.by(Sort.Direction.DESC, "createdAt", "id")
+        );
+    }
+
+    public void modifyDisplayAnnoucements(List<Long> annoucementIds) {
+
+        List<Announcement> announcements =
+                announcementRepository.findAllById(annoucementIds);
+
+        announcements.forEach(publication ->
+                publication.setDisplayed(true)
+        );
+
+        announcementRepository.saveAll(announcements);
+    }
 
     public Announcement getById(Long id) {
         return announcementRepository.findById(id)

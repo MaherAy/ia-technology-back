@@ -57,6 +57,8 @@ public class Publication {
     @Builder.Default
     private PublicationStatus status = PublicationStatus.DRAFT;
 
+    private boolean displayed=false;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

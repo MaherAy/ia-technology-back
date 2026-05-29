@@ -11,11 +11,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin/domains")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "Bearer Authentication")
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAnyRole('ADMIN','MODERATOR')")
+
 public class DomainSecuredController {
 
     private final DomainService domainService;
@@ -36,6 +39,13 @@ public class DomainSecuredController {
         return ResponseEntity.ok(ApiResponse.success(updated, "Domain updated successfully"));
     }
 
+    @PutMapping("/modify-display")
+    public ResponseEntity<ApiResponse<String>> modifyDisplayDomains(
+            @RequestBody List<Long> domainsIds
+    ) {
+        domainService.modifyDisplayDomains(domainsIds);
+        return ResponseEntity.ok(ApiResponse.success("UPDATED SUCCESSFULLY","domains updated successfully"));
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteDomain(@PathVariable Long id) {
         domainService.deleteDomain(id);

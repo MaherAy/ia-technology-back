@@ -13,11 +13,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/admin/publications")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "Bearer Authentication")
-@PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+@PreAuthorize("hasAnyRole('ADMIN', 'USER','MODERATOR')")
 public class PublicationSecuredController {
 
     private final PublicationService publicationService;
@@ -37,7 +39,13 @@ public class PublicationSecuredController {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiResponse.error("Publication not found with id: " + id));
     }
-
+    @PutMapping("/modify-display")
+    public ResponseEntity<ApiResponse<String>> modifyDisplayPublications(
+            @RequestBody List<Long> publicationIds
+    ) {
+        publicationService.modifyDisplayPublications(publicationIds);
+        return ResponseEntity.ok(ApiResponse.success("UPDATED SUCCESSFULLY","Publications updated successfully"));
+    }
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deletePublication(@PathVariable Long id) {
         publicationService.deletePublication(id);

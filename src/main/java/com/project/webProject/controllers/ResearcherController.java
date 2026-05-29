@@ -1,6 +1,7 @@
 package com.project.webProject.controllers;
 
 import com.project.webProject.dtos.response.ApiResponse;
+import com.project.webProject.entities.Publication;
 import com.project.webProject.entities.Researcher;
 import com.project.webProject.services.ResearcherService;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,11 @@ public class ResearcherController {
     public ResponseEntity<ApiResponse<List<Researcher>>> getAllResearchers() {
         List<Researcher> researchers = researcherService.getAllResearchers();
         return ResponseEntity.ok(ApiResponse.success(researchers, "Researchers retrieved successfully"));
+    }
+    // GET all displayed publications
+    @GetMapping("/displayed")
+    public ResponseEntity<ApiResponse<List<Researcher>>> getDisplayedResearchers() {
+        return ResponseEntity.ok(ApiResponse.success(researcherService.displayedResearchers(),"displayed publications retrieved successfully"));
     }
 
     @GetMapping("/{id}")

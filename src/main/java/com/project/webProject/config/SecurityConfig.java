@@ -78,10 +78,10 @@ public class SecurityConfig {
                                 "/webjars/**"
                         ).permitAll()
                         // Role-based access
-                        .requestMatchers("/api/admin/domains/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/domains/**").hasAnyRole("ADMIN","MODERATOR")
 
                         .requestMatchers("/api/moderator/announcements/**").hasAnyRole("ADMIN","MODERATOR")
-                        .requestMatchers("/api/admin/publications/**").hasAnyRole("ADMIN","USER")
+                        .requestMatchers("/api/admin/publications/**").hasAnyRole("ADMIN","USER","MODERATOR")
                         // Everything else requires authentication
                         .anyRequest().authenticated()
                 )

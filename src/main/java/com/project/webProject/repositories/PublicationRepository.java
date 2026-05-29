@@ -2,6 +2,7 @@ package com.project.webProject.repositories;
 
 import com.project.webProject.entities.Publication;
 import com.project.webProject.enums.PublicationStatus;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -43,4 +44,6 @@ public interface PublicationRepository extends JpaRepository<Publication, Long> 
 
     // Used for duplicate detection: check against both PUBLISHED and PENDING_REVIEW
     List<Publication> findByStatusIn(List<PublicationStatus> statuses);
+
+    List<Publication> findByDisplayedTrue(Sort sort);
 }

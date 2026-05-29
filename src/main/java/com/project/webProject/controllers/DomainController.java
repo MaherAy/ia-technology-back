@@ -2,6 +2,7 @@ package com.project.webProject.controllers;
 
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Domain;
+import com.project.webProject.entities.Researcher;
 import com.project.webProject.services.DomainService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,12 @@ public class DomainController {
     public ResponseEntity<ApiResponse<List<Domain>>> getAllDomains() {
         List<Domain> domains = domainService.getAllDomains();
         return ResponseEntity.ok(ApiResponse.success(domains, "Domains retrieved successfully"));
+    }
+
+    // GET all displayed publications
+    @GetMapping("/displayed")
+    public ResponseEntity<ApiResponse<List<Domain>>> getDisplayedDomains() {
+        return ResponseEntity.ok(ApiResponse.success(domainService.displayedDomains(),"displayed publications retrieved successfully"));
     }
 
     @GetMapping("/{id}")

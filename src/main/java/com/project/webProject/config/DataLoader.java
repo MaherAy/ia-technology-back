@@ -189,6 +189,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2024, 3, 15))
                 .status(PublicationStatus.PUBLISHED)
                 .domain(domainIA)
+                 .displayed(false)
                 .researchers(Set.of(resAli, resExterne))
                 .build());
 
@@ -203,6 +204,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2024, 6, 1))
                 .status(PublicationStatus.PUBLISHED)
                 .domain(domainSec)
+                .displayed(false)
                 .researchers(Set.of(resLeila))
                 .build());
 
@@ -217,6 +219,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2024, 9, 20))
                 .status(PublicationStatus.PUBLISHED)
                 .domain(domainIoT)
+                .displayed(false)
                 .researchers(Set.of(resKarim, resLeila))
                 .build());
 
@@ -231,6 +234,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2025, 1, 10))
                 .status(PublicationStatus.PUBLISHED)
                 .domain(domainIA)
+                .displayed(false)
                 .researchers(Set.of(resAli, resExterne))
                 .build());
 
@@ -245,6 +249,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2025, 3, 5))
                 .status(PublicationStatus.DRAFT)
                 .domain(domainBI)
+                .displayed(false)
                 .researchers(Set.of(resAli))
                 .build());
 
@@ -259,6 +264,7 @@ public class DataLoader implements CommandLineRunner {
                 .publicationDate(LocalDate.of(2025, 2, 18))
                 .status(PublicationStatus.PUBLISHED)
                 .domain(domainCloud)
+                .displayed(false)
                 .researchers(Set.of(resLeila, resKarim))
                 .build());
 

@@ -2,6 +2,7 @@ package com.project.webProject.controllers.secured;
 
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.dtos.response.SectionDTO;
+import com.project.webProject.services.PublicationService;
 import com.project.webProject.services.SectionService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.RequiredArgsConstructor;

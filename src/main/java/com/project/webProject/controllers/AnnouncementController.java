@@ -2,6 +2,7 @@ package com.project.webProject.controllers;
 
 import com.project.webProject.dtos.response.ApiResponse;
 import com.project.webProject.entities.Announcement;
+import com.project.webProject.entities.Domain;
 import com.project.webProject.services.AnnouncementService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,12 @@ public class AnnouncementController {
     public ResponseEntity<ApiResponse<List<Announcement>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(
                 announcementService.getAll(), "Announcements retrieved successfully"));
+    }
+
+    // GET all displayed publications
+    @GetMapping("/displayed")
+    public ResponseEntity<ApiResponse<List<Announcement>>> getDisplayedAnnoucements() {
+        return ResponseEntity.ok(ApiResponse.success(announcementService.displayedAnnoucements(),"displayed publications retrieved successfully"));
     }
 
     @GetMapping("/latest")

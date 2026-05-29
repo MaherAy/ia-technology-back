@@ -2,6 +2,8 @@
 package com.project.webProject.repositories;
 
 import com.project.webProject.entities.Domain;
+import com.project.webProject.entities.Publication;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,4 +25,7 @@ public interface DomainRepository extends JpaRepository<Domain, Long> {
 
     @Query("SELECT d FROM Domain d WHERE LOWER(d.name) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Domain> searchByName(@Param("keyword") String keyword);
+
+    List<Domain> findByDisplayedTrue();
+
 }

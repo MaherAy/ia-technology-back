@@ -2,6 +2,8 @@
 package com.project.webProject.repositories;
 
 import com.project.webProject.entities.Announcement;
+import com.project.webProject.entities.Publication;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -44,5 +46,8 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
     // Compter les annonces épinglées
     long countByPinned(boolean pinned);
     List<Announcement> findByPinnedTrueOrderByCreatedAtDesc();
+
+    List<Announcement> findByDisplayedTrue(Sort sort);
+
 
 }

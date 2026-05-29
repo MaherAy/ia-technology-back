@@ -2,7 +2,9 @@
 package com.project.webProject.services;
 
 import com.project.webProject.dtos.request.DomainRequest;
+import com.project.webProject.entities.Announcement;
 import com.project.webProject.entities.Domain;
+import com.project.webProject.entities.Researcher;
 import com.project.webProject.repositories.DomainRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +53,21 @@ public class DomainService {
                 .orElseThrow(() -> new RuntimeException("Domaine non trouvé avec ID: " + id));
     }
 
+    public List<Domain> displayedDomains() {
+        return domainRepository.findByDisplayedTrue();
+    }
+
+    public void modifyDisplayDomains(List<Long> domainIds) {
+
+        List<Domain> domains =
+                domainRepository.findAllById(domainIds);
+
+        domains.forEach(publication ->
+                publication.setDisplayed(true)
+        );
+
+        domainRepository.saveAll(domains);
+    }
     // CRUD - Update
     public Domain updateDomain(Long id, DomainRequest dto) {
         log.info("Mise à jour du domaine avec ID: {}", id);

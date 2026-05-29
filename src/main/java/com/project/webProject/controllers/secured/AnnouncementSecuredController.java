@@ -11,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,7 +35,13 @@ public class AnnouncementSecuredController {
                 .body(ApiResponse.success(created, "Announcement created successfully"));
     }
 
-
+    @PutMapping("/modify-display")
+    public ResponseEntity<ApiResponse<String>> modifyDisplayAnnouncements(
+            @RequestBody List<Long> annoucementsIds
+    ) {
+        announcementService.modifyDisplayAnnoucements(annoucementsIds);
+        return ResponseEntity.ok(ApiResponse.success("UPDATED SUCCESSFULLY","announcements updated successfully"));
+    }
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<Announcement>> update(

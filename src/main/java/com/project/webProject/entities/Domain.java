@@ -35,4 +35,7 @@ public class Domain {
     @JsonIgnoreProperties({"domain", "researchers", "interactions"})  // Publication sans retour
     @Builder.Default
     private Set<Publication> publications = new HashSet<>();
+
+    private boolean displayed=false;
+
 }

@@ -26,6 +26,11 @@ public class PublicationController {
         List<Publication> publications = publicationService.findAll();
         return ResponseEntity.ok(ApiResponse.success(publications, "Publications retrieved successfully"));
     }
+    // GET all displayed publications
+    @GetMapping("/displayed")
+    public ResponseEntity<ApiResponse<List<Publication>>> getDisplayedPublications() {
+        return ResponseEntity.ok(ApiResponse.success(publicationService.displayedPublication(),"displayed publications retrieved successfully"));
+    }
 
    /* @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<Publication>> getPublicationById(@PathVariable Long id) {

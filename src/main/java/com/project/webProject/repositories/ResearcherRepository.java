@@ -2,8 +2,10 @@
 package com.project.webProject.repositories;
 
 import com.project.webProject.dtos.response.TopResearcherDTO;
+import com.project.webProject.entities.Publication;
 import com.project.webProject.entities.Researcher;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -56,4 +58,7 @@ public interface ResearcherRepository extends JpaRepository<Researcher, Long> {
         ORDER BY COUNT(p.id) DESC
         """)
     List<TopResearcherDTO> findTopResearchers(Pageable pageable);
+
+    List<Researcher> findByDisplayedTrue(Sort sort);
+
 }
